@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_campaigns
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_crm_leads
+    columns:
+      - name: lead_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_campaigns')
+                field: campaign_id
+
+  - name: stg_crm_opportunities
+    columns:
+      - name: opportunity_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: lead_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm_leads')
+                field: lead_id
+
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_campaigns')
+                field: campaign_id

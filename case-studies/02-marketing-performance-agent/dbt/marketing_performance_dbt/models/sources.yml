@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: marketing_raw
+    description: Synthetic marketing and Salesforce-style CRM data
+    database: signal-investigator-analytics
+    schema: marketing_performance_dev
+
+    tables:
+      - name: raw_campaigns
+        description: Campaign metadata, objectives, and budget limits
+
+      - name: raw_campaign_daily
+        description: Daily marketing spend, performance, and ecommerce revenue
+
+      - name: raw_crm_leads
+        description: CRM-captured leads, qualification, and attribution
+
+      - name: raw_crm_opportunities
+        description: Sales opportunities, deal stages, and B2B financial outcomes

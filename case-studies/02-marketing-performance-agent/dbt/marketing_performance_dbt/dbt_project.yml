@@ -1,0 +1,11 @@
+name: marketing_performance_dbt
+version: '1.0.0'
+config-version: 2
+
+profile: marketing_performance
+
+model-paths: ["models"]
+
+models:
+  marketing_performance_dbt:
+    +materialized: view

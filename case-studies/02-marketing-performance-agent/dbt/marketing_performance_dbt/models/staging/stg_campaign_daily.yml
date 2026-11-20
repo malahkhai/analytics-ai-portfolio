@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: stg_campaign_daily
+    description: Validated daily marketing performance at campaign-date grain.
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: source('marketing_raw', 'raw_campaigns')
+                field: campaign_id
+
+      - name: date
+        data_tests:
+          - not_null

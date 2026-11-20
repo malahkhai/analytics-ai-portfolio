@@ -1,0 +1,31 @@
+campaign_id,campaign_name,channel,objective,market,product_category,avg_order_value_eur,gross_margin_rate,planned_daily_budget_eur,monthly_budget_floor_eur,monthly_budget_ceiling_eur,start_date,end_date
+C001,Paid Search | Sales | 01,Paid Search,Sales,FR,Fashion,84.64,0.56,368.50,5527.50,19346.25,2026-01-01,2026-06-29
+C002,Paid Search | Sales | 02,Paid Search,Sales,DE,Beauty,64.35,0.62,473.00,7095.00,24832.50,2026-01-01,2026-06-29
+C003,Paid Search | Sales | 03,Paid Search,Sales,NL,Electronics,186.56,0.32,577.50,8662.50,30318.75,2026-01-01,2026-06-29
+C004,Paid Search | Leads | 04,Paid Search,Leads,ES,Home & Living,115.92,0.49,682.00,10230.00,35805.00,2026-01-01,2026-06-29
+C005,Paid Search | Leads | 01,Paid Search,Leads,FR,Sports & Fitness,103.95,0.53,786.50,11797.50,41291.25,2026-01-01,2026-06-29
+C006,Paid Social | Sales | 02,Paid Social,Sales,DE,Fashion,97.52,0.56,529.30,7939.50,27788.25,2026-01-01,2026-06-29
+C007,Paid Social | Sales | 03,Paid Social,Sales,NL,Beauty,59.80,0.62,679.40,10191.00,35668.50,2026-01-01,2026-06-29
+C008,Paid Social | Leads | 04,Paid Social,Leads,ES,Electronics,174.24,0.32,829.50,12442.50,43548.75,2026-01-01,2026-06-29
+C009,Paid Social | Awareness | 01,Paid Social,Awareness,FR,Home & Living,133.56,0.49,979.60,14694.00,51429.00,2026-01-01,2026-06-29
+C010,Paid Social | Awareness | 02,Paid Social,Awareness,DE,Sports & Fitness,96.60,0.53,1129.70,16945.50,59309.25,2026-01-01,2026-06-29
+C011,Programmatic Display | Sales | 03,Programmatic Display,Sales,NL,Fashion,91.08,0.56,234.50,3517.50,12311.25,2026-01-01,2026-06-29
+C012,Programmatic Display | Leads | 04,Programmatic Display,Leads,ES,Beauty,68.90,0.62,301.00,4515.00,15802.50,2026-01-01,2026-06-29
+C013,Programmatic Display | Awareness | 01,Programmatic Display,Awareness,FR,Electronics,161.92,0.32,367.50,5512.50,19293.75,2026-01-01,2026-06-29
+C014,Programmatic Display | Awareness | 02,Programmatic Display,Awareness,DE,Home & Living,124.74,0.49,434.00,6510.00,22785.00,2026-01-01,2026-06-29
+C015,Programmatic Display | Awareness | 03,Programmatic Display,Awareness,NL,Sports & Fitness,111.30,0.53,500.50,7507.50,26276.25,2026-01-01,2026-06-29
+C016,Online Video | Leads | 04,Online Video,Leads,ES,Fashion,84.64,0.56,482.40,7236.00,25326.00,2026-01-01,2026-06-29
+C017,Online Video | Awareness | 01,Online Video,Awareness,FR,Beauty,64.35,0.62,619.20,9288.00,32508.00,2026-01-01,2026-06-29
+C018,Online Video | Awareness | 02,Online Video,Awareness,DE,Electronics,186.56,0.32,756.00,11340.00,39690.00,2026-01-01,2026-06-29
+C019,Online Video | Awareness | 03,Online Video,Awareness,NL,Home & Living,115.92,0.49,892.80,13392.00,46872.00,2026-01-01,2026-06-29
+C020,Online Video | Awareness | 04,Online Video,Awareness,ES,Sports & Fitness,103.95,0.53,1029.60,15444.00,54054.00,2026-01-01,2026-06-29
+C021,Retail Media | Sales | 01,Retail Media,Sales,FR,Fashion,97.52,0.56,321.60,4824.00,16884.00,2026-01-01,2026-06-29
+C022,Retail Media | Sales | 02,Retail Media,Sales,DE,Beauty,59.80,0.62,412.80,6192.00,21672.00,2026-01-01,2026-06-29
+C023,Retail Media | Sales | 03,Retail Media,Sales,NL,Electronics,174.24,0.32,504.00,7560.00,26460.00,2026-01-01,2026-06-29
+C024,Retail Media | Sales | 04,Retail Media,Sales,ES,Home & Living,133.56,0.49,595.20,8928.00,31248.00,2026-01-01,2026-06-29
+C025,Retail Media | Sales | 01,Retail Media,Sales,FR,Sports & Fitness,96.60,0.53,686.40,10296.00,36036.00,2026-01-01,2026-06-29
+C026,Affiliate | Sales | 02,Affiliate,Sales,DE,Fashion,91.08,0.56,241.20,3618.00,12663.00,2026-01-01,2026-06-29
+C027,Affiliate | Sales | 03,Affiliate,Sales,NL,Beauty,68.90,0.62,309.60,4644.00,16254.00,2026-01-01,2026-06-29
+C028,Affiliate | Sales | 04,Affiliate,Sales,ES,Electronics,161.92,0.32,378.00,5670.00,19845.00,2026-01-01,2026-06-29
+C029,Affiliate | Sales | 01,Affiliate,Sales,FR,Home & Living,124.74,0.49,446.40,6696.00,23436.00,2026-01-01,2026-06-29
+C030,Affiliate | Leads | 02,Affiliate,Leads,DE,Sports & Fitness,111.30,0.53,514.80,7722.00,27027.00,2026-01-01,2026-06-29

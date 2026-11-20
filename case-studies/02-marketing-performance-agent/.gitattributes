@@ -1,0 +1,2 @@
+# Store synthetic datasets with consistent Unix line endings
+data/*.csv text eol=lf

@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: fct_campaign_performance
+    description: >
+      Campaign-level marketing, ecommerce and CRM performance.
+      Ecommerce and CRM sales revenue are kept separate.
+
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_campaigns')
+                field: campaign_id
+
+      - name: marketing_spend_eur
+        data_tests:
+          - not_null
+
+      - name: ecommerce_revenue_eur
+        data_tests:
+          - not_null
