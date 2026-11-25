@@ -1,1 +1,6 @@
+# Flavie — Marketing Performance & Budget Allocation Agent
+# Python dependencies for Streamlit Community Cloud
+
+streamlit>=1.55,<2
 google-cloud-bigquery>=3,<4
+google-genai>=1,<2

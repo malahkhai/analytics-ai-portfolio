@@ -1,0 +1,20 @@
+{
+  "assessment": {
+    "evidence_ids": [
+      "O1",
+      "O4",
+      "O5",
+      "O6",
+      "O7"
+    ],
+    "summary": "Key finding:\n\nSynthetic paid media spend totals €3,108,776.31, alongside €8,336,125.27 in combined marketing-associated revenue from distinct synthetic ecommerce and historical CRM streams. Paid Search has the highest indicative contribution at €788,539.14, while Online Video has the lowest at €-602,326.24.\n\nBusiness implication:\n\nThe marketing mix shows substantial differences in indicative contribution, with an overall combined contribution of €599,178.13. These historical associations do not establish incremental returns. Online Video's negative indicative contribution also leaves its potential longer-term brand and assisted effects unresolved.\n\nRecommended action:\n\nReview channel attribution and cost assumptions, then consider a holdout or matched-market experiment to estimate Online Video's incremental impact before materially reallocating investment."
+  },
+  "evidence_sha256": "12da36ebff18afec6f2f21adf1ffa00c11c63abccfbd8dc7568e04c1da823ba5",
+  "kind": "executive_overview",
+  "review": {
+    "description": "Gemini-generated assessment revised for cautious attribution and causal interpretation.",
+    "status": "human_reviewed"
+  },
+  "snapshot_version": 1,
+  "view_key": "executive_overview"
+}

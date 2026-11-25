@@ -8,8 +8,10 @@ import json
 from collections import defaultdict
 from decimal import Decimal
 from pathlib import Path
-
-from src.budget_comparison import compare_allocations
+from src.budget_comparison import (
+    compare_allocations,
+    channel_safe_capacities,
+)
 from src.budget_response_model import read_rows
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,10 +30,20 @@ OBJECTIVE_LABELS = {
 def load_inputs(root: Path = ROOT) -> dict:
     """Return local reproducible data; deployed UI need not hold cloud keys."""
     data = root / "data"
-    calibration_path = root / "outputs" / "response_calibration.json"
+    # Preferred: versioned model artifact packaged with the application
+    artifact_path = root / "artifacts" / "response_calibration.json"
+
+    # Fallback: locally generated development output
+    development_path = root / "outputs" / "response_calibration.json"
+
+    calibration_path = (
+        artifact_path if artifact_path.is_file() else development_path
+    )
+
     if not calibration_path.is_file():
         raise FileNotFoundError(
-            "Missing response_calibration.json. Run: python -m src.budget_response_model"
+            "Calibration model missing from artifacts/ and outputs/. "
+            "Run: python -m src.budget_response_model"
         )
     return {
         "campaigns": read_rows(data / "campaigns.csv"),
@@ -58,6 +70,28 @@ def compare(data: dict, budget_eur: int, allowed: list[str], manual: dict,
         objective=objective,
     )
 
+def channel_capacities(
+    data: dict,
+    allowed: list[str],
+) -> dict[str, Decimal]:
+    """Expose model-supported channel capacities to Streamlit.
+
+    Uses the exact campaign headroom calculations enforced
+    by the comparison engine. No hardcoded channel limits.
+    """
+    if not allowed:
+        raise ValueError(
+            "Select at least one eligible marketing channel"
+        )
+
+    return channel_safe_capacities(
+        data["campaigns"],
+        data["daily"],
+        data["crm_leads"],
+        data["crm_opportunities"],
+        data["calibration"],
+        allowed,
+    )
 
 def channel_history(data: dict) -> list[dict]:
     """Aggregate historical synthetic cohort values, without mixing pipeline with booked sales."""

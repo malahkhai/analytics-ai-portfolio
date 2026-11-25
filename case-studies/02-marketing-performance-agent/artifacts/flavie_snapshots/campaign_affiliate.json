@@ -1,0 +1,22 @@
+{
+  "assessment": {
+    "evidence_ids": [
+      "I1",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I6"
+    ],
+    "summary": "Key finding:\n\nAffiliate includes 5 synthetic campaigns with a combined indicative contribution of €322,391.59. None of the campaigns has negative indicative contribution. C030 (Leads) contributes the most at €126,451.57, while C027 (Sales) contributes the least at €32,372.13.\n\nBusiness implication:\n\nC030 (Leads) has €410,815.05 in associated revenue, 346 MQLs and 45 won deals. C027 (Sales) has €142,749.72 in associated revenue and 2 won deals. Although C030 has higher indicative contribution, the campaigns pursue different objectives, and these historical associations do not establish which approach delivers greater incremental value.\n\nRecommended action:\n\nAudit the CRM lead-to-won-deal journey for C030 and review the sales attribution for C027 against their respective campaign objectives. Confirm measurement consistency before reallocating Affiliate investment."
+  },
+  "evidence_sha256": "3daf278ee842fd72df0a4eb128aa3a194828b7d6e1b749a5cfeb2ee24620a327",
+  "kind": "campaign_investigation",
+  "review": {
+    "description": "Gemini draft reviewed for financial accuracy, campaign objectives and attribution limitations.",
+    "source_draft": "campaign_affiliate_1795443734339734000.json",
+    "status": "human_reviewed"
+  },
+  "snapshot_version": 1,
+  "view_key": "campaign_affiliate"
+}

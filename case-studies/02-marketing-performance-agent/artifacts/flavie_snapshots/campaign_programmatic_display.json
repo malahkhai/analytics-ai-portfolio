@@ -1,0 +1,22 @@
+{
+  "assessment": {
+    "evidence_ids": [
+      "I1",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I6"
+    ],
+    "summary": "Key finding:\n\nProgrammatic Display contains 5 synthetic campaigns with a combined indicative contribution of €-213,156.71. Four of the five campaigns have negative indicative contribution. C012 (Leads) ranks highest at €15,605.72, while C015 (Awareness) ranks lowest at €-87,703.93.\n\nBusiness implication:\n\nC012 (Leads) recorded 223 MQLs and 25 won deals, alongside €118,258.50 in associated revenue. C015 (Awareness) recorded €92,353.59 in spend and €18,356.90 in associated revenue. These results warrant investigation, but the campaigns have different objectives, and the figures do not establish C015's unmeasured brand or assisted-conversion effects.\n\nRecommended action:\n\nAudit attribution and contribution assumptions for the channel. Evaluate C015 against awareness-specific outcomes and consider a controlled lift or matched-market experiment before reallocating investment."
+  },
+  "evidence_sha256": "40cf456eb9034f06d61e03427ef3afe50143fb7443dfa01d2528ec4a24228bb2",
+  "kind": "campaign_investigation",
+  "review": {
+    "description": "Gemini assessment reviewed for financial accuracy, campaign objectives and attribution limitations.",
+    "origin": "gemini_generated_human_reviewed",
+    "status": "human_reviewed"
+  },
+  "snapshot_version": 1,
+  "view_key": "campaign_programmatic_display"
+}

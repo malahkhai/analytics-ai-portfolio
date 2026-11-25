@@ -1,0 +1,22 @@
+{
+  "assessment": {
+    "evidence_ids": [
+      "I1",
+      "I3",
+      "I4",
+      "I5",
+      "I6"
+    ],
+    "summary": "Key finding:\n\nPaid Search's 5 synthetic campaigns have a combined indicative contribution of €788,539.14. C005 (Leads) has the highest contribution at €273,315.14, while C002 (Sales) has the lowest at €53,507.33, which remains positive.\n\nBusiness implication:\n\nC005 (Leads) is associated with 603 MQLs, 97 won deals and €787,931.74 in associated revenue. C002 (Sales) has €222,680.86 in associated revenue and 6 won deals. Their different objectives mean these historical results do not establish relative efficiency or incremental returns.\n\nRecommended action:\n\nAudit campaign-to-CRM attribution and lead qualification for C005. Evaluate C002 against sales-focused conversion and revenue measures before considering controlled incrementality testing or budget reallocation."
+  },
+  "evidence_sha256": "c3f4f9e59675f87593b300d88d06cc4b9c30151ce4fe687cbb6c5147a1f18606",
+  "kind": "campaign_investigation",
+  "review": {
+    "description": "Gemini draft reviewed for financial accuracy, campaign objectives and attribution limitations.",
+    "origin": "gemini_generated_human_reviewed",
+    "source_draft": "campaign_paid_search_1795532104012865000.json",
+    "status": "human_reviewed"
+  },
+  "snapshot_version": 1,
+  "view_key": "campaign_paid_search"
+}

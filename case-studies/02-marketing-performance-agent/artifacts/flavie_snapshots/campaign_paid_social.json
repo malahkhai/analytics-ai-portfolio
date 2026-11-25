@@ -1,0 +1,21 @@
+{
+  "assessment": {
+    "evidence_ids": [
+      "I1",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I6"
+    ],
+    "summary": "Key finding:\n\nPaid Social has 5 synthetic campaigns with an overall indicative contribution of €-111,112.24; 2 of 5 campaigns have negative indicative contribution. C008 (Leads) ranks highest at €157,766.47, while C010 (Awareness) ranks lowest at €-177,604.65.\n\nBusiness implication:\n\nC008 (Leads) has €1,006,156.42 in associated revenue and 68 won deals, supporting further investigation of its lead-focused performance. C010 (Awareness) has €-177,604.65 in indicative contribution, but its potential brand and assisted-conversion effects are not measured by these figures. These synthetic, observational results do not establish incremental returns.\n\nRecommended action:\n\nAudit campaign attribution and cost assumptions, then evaluate C010 (Awareness) with a suitable lift or matched-market test before materially reallocating spend."
+  },
+  "evidence_sha256": "4e1305c8fb155a2f0992f0c9135ea9ff42051e7b3d09bf97c615ae354a0be26c",
+  "kind": "campaign_investigation",
+  "review": {
+    "description": "Gemini-generated draft revised to correct financial sign formatting and cautious business interpretation.",
+    "status": "human_reviewed"
+  },
+  "snapshot_version": 1,
+  "view_key": "campaign_paid_social"
+}

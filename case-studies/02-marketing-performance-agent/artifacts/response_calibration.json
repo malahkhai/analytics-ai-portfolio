@@ -1,0 +1,582 @@
+{
+  "agent": "Marketing Performance Agent",
+  "stage": "response_model_calibration_only",
+  "training": [
+    "2026-01-01",
+    "2026-05-30"
+  ],
+  "holdout": [
+    "2026-05-31",
+    "2026-06-29"
+  ],
+  "assumptions": [
+    "Synthetic data; modeled spend association is not causal incremental impact",
+    "Purchase and marketing-lead counts have separately fitted bounded response curves",
+    "Salesforce-style CRM funnel is retrospective and is NOT a same-month revenue forecast",
+    "No budget recommendations or incremental revenue projections calculated yet"
+  ],
+  "channel_holdout": {
+    "Affiliate": {
+      "purchases": {
+        "observed": 1600.0,
+        "predicted": 1605.23,
+        "sum_campaign_absolute_error": 100.58,
+        "campaign_aggregate_wape_pct": 6.29
+      },
+      "leads": {
+        "observed": 869.0,
+        "predicted": 911.17,
+        "sum_campaign_absolute_error": 59.93,
+        "campaign_aggregate_wape_pct": 6.9
+      }
+    },
+    "Online Video": {
+      "purchases": {
+        "observed": 260.0,
+        "predicted": 240.09,
+        "sum_campaign_absolute_error": 24.32,
+        "campaign_aggregate_wape_pct": 9.35
+      },
+      "leads": {
+        "observed": 746.0,
+        "predicted": 765.22,
+        "sum_campaign_absolute_error": 28.55,
+        "campaign_aggregate_wape_pct": 3.83
+      }
+    },
+    "Paid Search": {
+      "purchases": {
+        "observed": 2402.0,
+        "predicted": 2406.77,
+        "sum_campaign_absolute_error": 58.33,
+        "campaign_aggregate_wape_pct": 2.43
+      },
+      "leads": {
+        "observed": 2283.0,
+        "predicted": 2258.93,
+        "sum_campaign_absolute_error": 34.25,
+        "campaign_aggregate_wape_pct": 1.5
+      }
+    },
+    "Paid Social": {
+      "purchases": {
+        "observed": 1609.0,
+        "predicted": 1608.67,
+        "sum_campaign_absolute_error": 29.66,
+        "campaign_aggregate_wape_pct": 1.84
+      },
+      "leads": {
+        "observed": 1652.0,
+        "predicted": 1676.18,
+        "sum_campaign_absolute_error": 79.99,
+        "campaign_aggregate_wape_pct": 4.84
+      }
+    },
+    "Programmatic Display": {
+      "purchases": {
+        "observed": 279.0,
+        "predicted": 268.84,
+        "sum_campaign_absolute_error": 20.67,
+        "campaign_aggregate_wape_pct": 7.41
+      },
+      "leads": {
+        "observed": 565.0,
+        "predicted": 587.62,
+        "sum_campaign_absolute_error": 28.54,
+        "campaign_aggregate_wape_pct": 5.05
+      }
+    },
+    "Retail Media": {
+      "purchases": {
+        "observed": 2759.0,
+        "predicted": 2762.74,
+        "sum_campaign_absolute_error": 125.89,
+        "campaign_aggregate_wape_pct": 4.56
+      },
+      "leads": {
+        "observed": 833.0,
+        "predicted": 853.33,
+        "sum_campaign_absolute_error": 31.89,
+        "campaign_aggregate_wape_pct": 3.83
+      }
+    }
+  },
+  "salesforce_style_crm_funnel": {
+    "Affiliate": {
+      "captured_leads": 642,
+      "mqls": 406,
+      "sqls": 180,
+      "opportunities": 110,
+      "closed_won": 53,
+      "crm_booked_gross_profit_eur": 163262.83,
+      "booked_profit_per_captured_lead_eur": 254.3
+    },
+    "Online Video": {
+      "captured_leads": 499,
+      "mqls": 269,
+      "sqls": 109,
+      "opportunities": 67,
+      "closed_won": 24,
+      "crm_booked_gross_profit_eur": 73371.19,
+      "booked_profit_per_captured_lead_eur": 147.04
+    },
+    "Paid Search": {
+      "captured_leads": 1849,
+      "mqls": 1255,
+      "sqls": 599,
+      "opportunities": 397,
+      "closed_won": 193,
+      "crm_booked_gross_profit_eur": 634615.59,
+      "booked_profit_per_captured_lead_eur": 343.22
+    },
+    "Paid Social": {
+      "captured_leads": 1193,
+      "mqls": 693,
+      "sqls": 288,
+      "opportunities": 171,
+      "closed_won": 73,
+      "crm_booked_gross_profit_eur": 237050.97,
+      "booked_profit_per_captured_lead_eur": 198.7
+    },
+    "Programmatic Display": {
+      "captured_leads": 405,
+      "mqls": 242,
+      "sqls": 88,
+      "opportunities": 54,
+      "closed_won": 26,
+      "crm_booked_gross_profit_eur": 60942.41,
+      "booked_profit_per_captured_lead_eur": 150.48
+    },
+    "Retail Media": {
+      "captured_leads": 220,
+      "mqls": 134,
+      "sqls": 62,
+      "opportunities": 45,
+      "closed_won": 25,
+      "crm_booked_gross_profit_eur": 79289.08,
+      "booked_profit_per_captured_lead_eur": 360.4
+    }
+  },
+  "campaign_fits": {
+    "C001": {
+      "channel": "Paid Search",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.443522,
+        "promo_log_effect": 0.215864,
+        "scale": 1.028677
+      },
+      "leads": {
+        "elasticity": 0.859327,
+        "promo_log_effect": 0.225176,
+        "scale": 0.021969
+      }
+    },
+    "C002": {
+      "channel": "Paid Search",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.511813,
+        "promo_log_effect": 0.219119,
+        "scale": 0.745084
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.002505,
+        "scale": 0.009643
+      }
+    },
+    "C003": {
+      "channel": "Paid Search",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.706848,
+        "promo_log_effect": 0.167367,
+        "scale": 0.233441
+      },
+      "leads": {
+        "elasticity": 0.964532,
+        "promo_log_effect": -0.003376,
+        "scale": 0.011908
+      }
+    },
+    "C004": {
+      "channel": "Paid Search",
+      "objective": "Leads",
+      "purchases": {
+        "elasticity": 0.615593,
+        "promo_log_effect": 0.285909,
+        "scale": 0.183479
+      },
+      "leads": {
+        "elasticity": 0.889605,
+        "promo_log_effect": 0.118847,
+        "scale": 0.075019
+      }
+    },
+    "C005": {
+      "channel": "Paid Search",
+      "objective": "Leads",
+      "purchases": {
+        "elasticity": 0.269457,
+        "promo_log_effect": 0.171055,
+        "scale": 1.650347
+      },
+      "leads": {
+        "elasticity": 0.857006,
+        "promo_log_effect": 0.115858,
+        "scale": 0.096434
+      }
+    },
+    "C006": {
+      "channel": "Paid Social",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.588152,
+        "promo_log_effect": 0.218753,
+        "scale": 0.373743
+      },
+      "leads": {
+        "elasticity": 0.819523,
+        "promo_log_effect": 0.219616,
+        "scale": 0.029984
+      }
+    },
+    "C007": {
+      "channel": "Paid Social",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.507189,
+        "promo_log_effect": 0.256556,
+        "scale": 0.678023
+      },
+      "leads": {
+        "elasticity": 0.781209,
+        "promo_log_effect": 0.052351,
+        "scale": 0.041248
+      }
+    },
+    "C008": {
+      "channel": "Paid Social",
+      "objective": "Leads",
+      "purchases": {
+        "elasticity": 0.471233,
+        "promo_log_effect": 0.278553,
+        "scale": 0.396946
+      },
+      "leads": {
+        "elasticity": 0.961084,
+        "promo_log_effect": 0.165795,
+        "scale": 0.048513
+      }
+    },
+    "C009": {
+      "channel": "Paid Social",
+      "objective": "Awareness",
+      "purchases": {
+        "elasticity": 0.534039,
+        "promo_log_effect": 0.139104,
+        "scale": 0.080263
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.193689,
+        "scale": 0.0046
+      }
+    },
+    "C010": {
+      "channel": "Paid Social",
+      "objective": "Awareness",
+      "purchases": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.128508,
+        "scale": 0.003148
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.010341,
+        "scale": 0.004721
+      }
+    },
+    "C011": {
+      "channel": "Programmatic Display",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.589908,
+        "promo_log_effect": 0.350794,
+        "scale": 0.157064
+      },
+      "leads": {
+        "elasticity": 0.749239,
+        "promo_log_effect": 0.019005,
+        "scale": 0.038593
+      }
+    },
+    "C012": {
+      "channel": "Programmatic Display",
+      "objective": "Leads",
+      "purchases": {
+        "elasticity": 0.418961,
+        "promo_log_effect": 0.263139,
+        "scale": 0.182372
+      },
+      "leads": {
+        "elasticity": 0.86435,
+        "promo_log_effect": 0.196949,
+        "scale": 0.080739
+      }
+    },
+    "C013": {
+      "channel": "Programmatic Display",
+      "objective": "Awareness",
+      "purchases": {
+        "elasticity": 0.25,
+        "promo_log_effect": -0.07381,
+        "scale": 0.196776
+      },
+      "leads": {
+        "elasticity": 0.736762,
+        "promo_log_effect": 0.064052,
+        "scale": 0.020775
+      }
+    },
+    "C014": {
+      "channel": "Programmatic Display",
+      "objective": "Awareness",
+      "purchases": {
+        "elasticity": 0.662255,
+        "promo_log_effect": 0.213077,
+        "scale": 0.015513
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.35746,
+        "scale": 0.004222
+      }
+    },
+    "C015": {
+      "channel": "Programmatic Display",
+      "objective": "Awareness",
+      "purchases": {
+        "elasticity": 0.390084,
+        "promo_log_effect": 0.347977,
+        "scale": 0.076515
+      },
+      "leads": {
+        "elasticity": 0.5,
+        "promo_log_effect": -0.027454,
+        "scale": 0.104688
+      }
+    },
+    "C016": {
+      "channel": "Online Video",
+      "objective": "Leads",
+      "purchases": {
+        "elasticity": 0.82194,
+        "promo_log_effect": 0.353215,
+        "scale": 0.016265
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.089394,
+        "scale": 0.026724
+      }
+    },
+    "C017": {
+      "channel": "Online Video",
+      "objective": "Awareness",
+      "purchases": {
+        "elasticity": 0.25,
+        "promo_log_effect": 0.009792,
+        "scale": 0.187939
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": -0.172045,
+        "scale": 0.003154
+      }
+    },
+    "C018": {
+      "channel": "Online Video",
+      "objective": "Awareness",
+      "purchases": {
+        "elasticity": 0.25,
+        "promo_log_effect": 0.4,
+        "scale": 0.199637
+      },
+      "leads": {
+        "elasticity": 0.691582,
+        "promo_log_effect": 0.114571,
+        "scale": 0.024428
+      }
+    },
+    "C019": {
+      "channel": "Online Video",
+      "objective": "Awareness",
+      "purchases": {
+        "elasticity": 0.25,
+        "promo_log_effect": 0.041276,
+        "scale": 0.212869
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": -0.004654,
+        "scale": 0.003213
+      }
+    },
+    "C020": {
+      "channel": "Online Video",
+      "objective": "Awareness",
+      "purchases": {
+        "elasticity": 0.884121,
+        "promo_log_effect": 0.029553,
+        "scale": 0.003159
+      },
+      "leads": {
+        "elasticity": 0.790413,
+        "promo_log_effect": -0.060627,
+        "scale": 0.014093
+      }
+    },
+    "C021": {
+      "channel": "Retail Media",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.576278,
+        "promo_log_effect": 0.152344,
+        "scale": 0.427016
+      },
+      "leads": {
+        "elasticity": 0.947376,
+        "promo_log_effect": 0.185622,
+        "scale": 0.012453
+      }
+    },
+    "C022": {
+      "channel": "Retail Media",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.614664,
+        "promo_log_effect": 0.235026,
+        "scale": 0.359448
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.133423,
+        "scale": 0.01
+      }
+    },
+    "C023": {
+      "channel": "Retail Media",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.501219,
+        "promo_log_effect": 0.115012,
+        "scale": 0.771231
+      },
+      "leads": {
+        "elasticity": 0.938951,
+        "promo_log_effect": 0.0444,
+        "scale": 0.014477
+      }
+    },
+    "C024": {
+      "channel": "Retail Media",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.614937,
+        "promo_log_effect": 0.18885,
+        "scale": 0.393845
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.185808,
+        "scale": 0.009869
+      }
+    },
+    "C025": {
+      "channel": "Retail Media",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.452511,
+        "promo_log_effect": 0.237369,
+        "scale": 0.93442
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.192147,
+        "scale": 0.009626
+      }
+    },
+    "C026": {
+      "channel": "Affiliate",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.63638,
+        "promo_log_effect": 0.191565,
+        "scale": 0.273264
+      },
+      "leads": {
+        "elasticity": 0.842129,
+        "promo_log_effect": 0.193924,
+        "scale": 0.022165
+      }
+    },
+    "C027": {
+      "channel": "Affiliate",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.524242,
+        "promo_log_effect": 0.211803,
+        "scale": 0.530219
+      },
+      "leads": {
+        "elasticity": 0.965135,
+        "promo_log_effect": 0.263798,
+        "scale": 0.01183
+      }
+    },
+    "C028": {
+      "channel": "Affiliate",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.62627,
+        "promo_log_effect": 0.143578,
+        "scale": 0.33199
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.044452,
+        "scale": 0.009073
+      }
+    },
+    "C029": {
+      "channel": "Affiliate",
+      "objective": "Sales",
+      "purchases": {
+        "elasticity": 0.499789,
+        "promo_log_effect": 0.230889,
+        "scale": 0.602129
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.230165,
+        "scale": 0.009827
+      }
+    },
+    "C030": {
+      "channel": "Affiliate",
+      "objective": "Leads",
+      "purchases": {
+        "elasticity": 0.76452,
+        "promo_log_effect": 0.217014,
+        "scale": 0.056014
+      },
+      "leads": {
+        "elasticity": 1.0,
+        "promo_log_effect": 0.204908,
+        "scale": 0.037071
+      }
+    }
+  }
+}

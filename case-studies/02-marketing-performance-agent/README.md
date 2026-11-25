@@ -1,52 +1,105 @@
 # Marketing Performance & Budget Allocation Agent
 
-**Agent name:** Marketing Performance Agent
+## Flavie — Marketing Performance AI Analyst
 
-**Case study 02** in the Analytics & AI Agents Portfolio.
+**Status:** Working portfolio case study · Streamlit Demo Mode ready for local review
 
-## Business objective
+**Stack:** Synthetic ecommerce and Salesforce-style CRM data · Python · BigQuery · dbt · Gemini · Streamlit
 
-Investigate paid-media performance, compare campaign investment across objectives, evaluate ecommerce results and B2B sales-pipeline quality, and ultimately simulate incremental or reallocated budgets using validated response models.
+[View the dashboard source](streamlit_app.py) · [Run or deploy the demo](docs/STREAMLIT_DEPLOYMENT.md)
 
-## Current status: Milestone 1B — reproducible marketing + CRM dataset
+### Business question
 
-Our fictional European ecommerce retailer has **30 campaigns × 180 days = 5,400 campaign-day records** across six paid channels. The original marketing dataset now has an explicitly connected **synthetic CRM-captured lead and opportunity funnel**:
+**Which paid campaigns warrant investigation, and where should a marketing team allocate its next €50,000 if it wants to improve contribution?** Historical ROAS tells only part of the story. A budget decision also needs to account for margins, channel objectives, diminishing returns, and the longer B2B sales cycle.
 
-- **40,612 marketing lead events** in the original campaign-day source.
-- **4,808 CRM-captured leads** — a modeled subset, linked by `(acquired_date, campaign_id)`.
-- **844 CRM opportunities**, linked individually to their originating leads.
-- A CRM snapshot as of **30 September 2026**, with MQL, SQL, opportunity, won/lost and open pipeline statuses.
+Flavie explains historical performance and compares investment options against a shared budget. **Python calculates the metrics and allocations.** Flavie translates verified evidence into a key finding, a business implication, and a suggested next step.
 
-These are entirely **synthetic Salesforce-style structures**, not Salesforce data or real customer outcomes. No personally identifying information is included.
+## System workflow
 
-**Critical financial separation:** Ecommerce-attributed revenue and CRM closed-won B2B revenue are different fictional commercial streams. Do not sum them into undifferentiated marketing ROAS, and never count open pipeline as booked sales.
-
-### Run locally (Python standard library only)
-
-```bash
-python3 src/generate_data.py
-python3 -m unittest discover -s tests -v
-wc -l data/*.csv
+```text
+Synthetic campaign and CRM records
+             ↓
+Python reporting → channel metrics and campaign evidence
+             ↓
+Calibrated response curves → constrained 30-day allocations
+             ↓
+Recommendation compared with proportional and manual scenarios
+             ↓
+Flavie → evidence-backed interpretation and validation actions
+             ↓
+Streamlit dashboard → scenario comparison, JSON plans and Excel results
 ```
 
-Generated files:
+The app reads local datasets and a packaged calibration artifact. BigQuery and dbt support a separate data modeling and validation workflow. The dashboard runs without a warehouse connection.
 
-- `data/campaigns.csv` — campaign definitions, product/market, media objective and budget guardrails.
-- `data/campaign_daily.csv` — daily marketing outcomes, spend, ecommerce revenue and `crm_captured_leads`.
-- `data/crm_leads.csv` — CRM lead qualification and campaign attribution.
-- `data/crm_opportunities.csv` — pipeline stages, value, outcomes, dates and weighted open pipeline.
+## Investigation results
 
-See [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md) for exact grains, joins, KPI rules and limitations.
+The fictional European retailer runs **30 campaigns across six paid channels**. The four synthetic CSVs contain 30 campaign definitions, 5,400 daily records, 4,808 captured CRM inquiries, and 844 opportunities. Marketing observations cover January to June 2026. The CRM snapshot follows those acquisition cohorts through September 2026. [Data and metric definitions](docs/DATA_CONTRACT.md)
 
-## Next milestones
+| Historical synthetic measure | Result |
+| --- | ---: |
+| Marketing spend | €3,108,776.31 |
+| Ecommerce-attributed revenue | €5,644,875.71 |
+| Separate CRM closed-won revenue | €2,691,249.56 |
+| Indicative combined contribution | €599,178.13 |
+| Highest indicative contribution | Paid Search · €788,539.14 |
+| Lowest indicative contribution | Online Video · −€602,326.24 |
 
-1. **Completed:** Reproducible campaign and CRM simulation, tested integrity and financial separation.
-2. BigQuery raw sources and dbt models for media, ecommerce and sales-funnel KPIs.
-3. Python campaign investigation and objective-appropriate performance metrics.
-4. Empirical spend-response estimation with time-based validation and uncertainty.
-5. Deterministic budget what-if simulation and constrained allocation optimization.
-6. Gemini tool-using investigation agent grounded in validated analysis.
-7. Streamlit executive reporting, campaign drilldowns and interactive scenarios.
-8. Final tests, GitHub documentation and deployment.
+Paid Search leads by indicative contribution. Online Video merits a different follow-up because the dataset omits brand lift and assisted effects that could matter for awareness campaigns. The dashboard lets a reviewer inspect the five campaigns in each channel and compare findings against their evidence.
 
-**What isn't implemented yet:** No fitted budget model, optimizer, Gemini agent or Streamlit product exists for Project 02. Neither historical attributed revenue nor synthetic CRM pipeline should be presented as causal incremental ROI.
+## Budget decision example
+
+This example uses a **shared €50,000 budget**, one representative 30-day period, and a contribution objective. Paid Search, Paid Social, and Retail Media are eligible. The manual plan assigns €30,000, €10,000, and €10,000 to those channels respectively.
+
+| Scenario | Allocated | Unallocated | Modeled incremental indicative contribution |
+| --- | ---: | ---: | ---: |
+| Constrained recommendation | €48,605.21 | €1,394.79 | €40,501.60 |
+| Capacity-proportional baseline | €50,000.00 | €0.00 | €4,226.92 |
+| Manual Scenario A | €50,000.00 | €0.00 | €20,535.38 |
+
+The contribution objective can leave money unallocated when no eligible campaign offers positive modeled marginal contribution within the supported limits. A stakeholder can also choose revenue, purchases, or qualified leads as the objective and compare up to three manual plans. The example shows how a team could challenge a proposed spend plan before committing money. Its figures are synthetic scenario outputs. [Optimizer methodology](docs/BUDGET_OPTIMIZER_METHOD.md)
+
+## What Flavie produces
+
+- An executive overview and six channel investigations, with the underlying evidence available to inspect.
+- A recommendation, proportional baseline, and manual comparisons using the same budget assumptions.
+- An explanation of the budget trade-off, a suggested validation step, saved JSON plans, and a multi-sheet Excel export.
+
+**Public Demo Mode** is the default. It loads seven approved historical assessments and computes budget explanations from the current Python results. Six snapshots are human-reviewed Gemini assessments. Online Video is analyst-authored and evidence-checked. Snapshots are verified against the current evidence before display. Demo Mode needs no secrets and makes no Gemini calls.
+
+**Private local Live Mode** is opt-in via `FLAVIE_MODE=live`. With private Gemini API or Vertex AI credentials, Gemini generates structured narratives with cited evidence IDs. Schema and numerical checks run before display. The Python engines still own every calculation. [Mode configuration](docs/STREAMLIT_DEPLOYMENT.md)
+
+## Main components
+
+| Path | Responsibility |
+| --- | --- |
+| `data/` | Four versioned synthetic datasets |
+| `dbt/marketing_performance_dbt/` | Separate BigQuery transformations and data tests |
+| `artifacts/response_calibration.json` | Packaged purchase and lead response fits for 30 campaigns |
+| `src/budget_optimizer.py` and `src/budget_comparison.py` | Capacity-aware allocation and scenario comparison |
+| `src/flavie_ai.py` and `src/flavie_grounding.py` | Optional Live Mode generation and evidence checks |
+| `artifacts/flavie_snapshots/` | Seven historical assessments for the public demo |
+| `streamlit_app.py` | Stakeholder dashboard |
+
+## Interpretation and limitations
+
+- **Synthetic data.** The case study demonstrates the decision process. Historical attribution and fitted spend-response associations do not establish causal lift or realized business impact.
+- **Model scope.** Curves use 150 training days and a 30-day holdout. Scenarios reuse the holdout as representative historical context. Allocation uses a constrained greedy heuristic. Multi-month forecasts and uncertainty intervals are outside its scope.
+- **Financial scope.** Ecommerce and CRM are separate streams. Open pipeline is excluded from revenue. Scenario CRM wins represent eventual cohort outcomes, and indicative contribution excludes unmodeled costs and awareness effects.
+- **Human review.** Proposed actions should be checked against campaign evidence before changing spend.
+
+## Run locally
+
+From the portfolio root, use Python 3.14:
+
+```bash
+cd case-studies/02-marketing-performance-agent
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py
+```
+
+**Testing:** 129 automated tests cover the datasets, scenario calculations, allocation constraints, and narrative validation.
+
+For [Streamlit Community Cloud](docs/STREAMLIT_DEPLOYMENT.md), select `main` and `case-studies/02-marketing-performance-agent/streamlit_app.py`, use Python 3.14, and leave Secrets empty for Demo Mode.

@@ -34,6 +34,50 @@ def _safe_headroom(campaigns, daily, leads, opportunities, calibration, eligible
             for c in campaigns if c["channel"] in eligible}
 
 
+def channel_safe_capacities(
+    campaigns,
+    daily,
+    leads,
+    opportunities,
+    calibration,
+    eligible_channels,
+):
+    """Return each eligible channel's safe incremental budget capacity.
+
+    Capacities are derived from the same campaign headroom
+    calculations used by the budget comparison engine.
+
+    Values are Decimal EUR amounts, not hardcoded UI limits.
+    """
+    eligible = _eligible_channels(
+        campaigns,
+        eligible_channels,
+    )
+
+    headroom = _safe_headroom(
+        campaigns,
+        daily,
+        leads,
+        opportunities,
+        calibration,
+        eligible,
+    )
+
+    capacities = {
+        channel: Decimal("0.00")
+        for channel in eligible
+    }
+
+    for campaign in campaigns:
+        channel = campaign["channel"]
+
+        if channel in capacities:
+            campaign_id = campaign["campaign_id"]
+
+            capacities[channel] += headroom[campaign_id]
+
+    return capacities
+
 def _manual_campaign_plan(campaigns, channel_allocations, safe_headroom, eligible, total_budget):
     if not isinstance(channel_allocations, dict):
         raise ValueError("Manual allocations must be an object mapping channel to EUR amount")

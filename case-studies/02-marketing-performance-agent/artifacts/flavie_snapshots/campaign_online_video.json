@@ -1,0 +1,22 @@
+{
+  "assessment": {
+    "evidence_ids": [
+      "I1",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I6"
+    ],
+    "summary": "Key finding:\n\nOnline Video contains 5 synthetic campaigns, all with negative indicative contribution, totaling €-602,326.24. C016 (Leads) has the highest, although still negative, indicative contribution at €-8,252.60. C020 (Awareness) has the lowest at €-189,206.07.\n\nBusiness implication:\n\nC016 (Leads) recorded 237 MQLs and 21 won deals, with €153,205.01 in associated revenue, but its indicative contribution remains negative. C020 (Awareness) recorded €193,496.69 in spend and €28,175.57 in associated revenue. These results warrant investigation, but they do not establish the value of unmeasured brand effects or assisted conversions.\n\nRecommended action:\n\nReview acquisition costs, conversion attribution and contribution assumptions for the Leads campaigns. For C020, evaluate awareness-specific outcomes and consider a holdout or matched-market experiment before materially reallocating Online Video investment."
+  },
+  "evidence_sha256": "a9f21f277a01d65bf3f628914f1c2b6476d60fc6025756468da3535618c03abb",
+  "kind": "campaign_investigation",
+  "review": {
+    "description": "Prepared from verified synthetic evidence. The Gemini attempt was incomplete and was not used as a completed assessment.",
+    "origin": "analyst_authored",
+    "status": "analyst_authored_evidence_checked"
+  },
+  "snapshot_version": 1,
+  "view_key": "campaign_online_video"
+}

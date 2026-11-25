@@ -1,0 +1,123 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+    --flavie-ink: #111827;
+    --flavie-muted: #5b6676;
+    --flavie-teal: #0f766e;
+    --flavie-surface: #f8fafc;
+    --flavie-border: #e2e8f0;
+    --flavie-fill: #eef2f6;
+}
+[data-testid="stAppViewContainer"] { background: white; color: var(--flavie-ink); }
+[data-testid="stHeader"] { background: white; }
+[data-testid="stMainBlockContainer"] { max-width: 1280px; padding: 3.5rem 2rem 4rem; }
+[data-testid="stMainBlockContainer"] :is(p, label, button, input, summary) {
+    font-family: Inter, system-ui, sans-serif;
+}
+[data-testid="stMainBlockContainer"] :is(h1, h2, h3, h4, [data-testid="stMetricValue"]) {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    color: var(--flavie-ink);
+    font-weight: 600;
+}
+.flavie-brand { display: flex; align-items: center; gap: 14px; }
+.flavie-brand h1 { margin: 0; padding: 0; font-size: 24px; line-height: 1.2; }
+.flavie-brand p { color: var(--flavie-muted); font-size: 13px; margin: 4px 0 0; }
+.flavie-mark {
+    display: grid; place-items: center; flex: 0 0 44px; height: 44px;
+    border-radius: 12px; background: var(--flavie-teal); color: white;
+    font: 600 22px "Space Grotesk", system-ui, sans-serif;
+}
+.st-key-flavie_active_tab [role="tablist"] { border: 0; gap: 4px; flex-wrap: wrap; }
+.st-key-flavie_active_tab [role="tab"] {
+    min-height: 44px; padding: 0 15px; border-radius: 999px; color: var(--flavie-muted);
+}
+.st-key-flavie_active_tab [role="tab"][aria-selected="true"],
+.st-key-flavie_active_tab [role="tab"]:hover {
+    background: var(--flavie-fill); color: var(--flavie-teal);
+    box-shadow: inset 0 0 0 1px var(--flavie-border);
+}
+.st-key-flavie_active_tab [data-baseweb="tab-highlight"],
+.st-key-flavie_active_tab [data-baseweb="tab-border"] { display: none; }
+@media (min-width: 1150px) {
+    .flavie-brand { max-width: 53%; }
+    .st-key-flavie_active_tab [role="tablist"] {
+        justify-content: flex-end; margin: -58px 0 16px auto; width: fit-content;
+    }
+}
+.flavie-disclosure {
+    margin: 10px 0 14px; padding: 0 16px; background: #eaf3ff;
+    border: 1px solid #bfd7f5; color: var(--flavie-ink); border-radius: 14px;
+    font-size: 13px;
+}
+.flavie-disclosure summary { padding: 12px 0; cursor: pointer; }
+.flavie-disclosure strong { color: #1b5fb4; }
+.flavie-disclosure p { margin: 0 0 12px; color: var(--flavie-muted); }
+[data-testid="stMainBlockContainer"] h2 { font-size: 22px; }
+[data-testid="stMainBlockContainer"] h3 { font-size: 19px; }
+[data-testid="stMainBlockContainer"] h4 { font-size: 17px; }
+[data-testid="stCaptionContainer"] p { color: var(--flavie-muted); font-size: 12px; }
+[data-testid="stMetric"], :is(.st-key-overview-assessment, .st-key-campaign-assessment,
+.st-key-budget-assessment, .st-key-channel-chart, .st-key-campaign-chart, .st-key-plan-inputs,
+.st-key-scenario-comparison) {
+    background: var(--flavie-surface); border: 1px solid var(--flavie-border);
+    border-radius: 14px; padding: 18px 20px;
+}
+[data-testid="stMetricValue"] { font-size: clamp(18px, 2.1vw, 28px); font-variant-numeric: tabular-nums; }
+[data-testid="stMetricLabel"] p { color: var(--flavie-muted); font-size: 12px; }
+.st-key-overview-metrics [data-testid="stColumn"]:last-child [data-testid="stMetric"] { border-color: #afd9d4; }
+.st-key-overview-metrics [data-testid="stColumn"]:last-child [data-testid="stMetricValue"] { color: var(--flavie-teal); }
+.flavie-story-label {
+    color: var(--flavie-teal); font: 600 12px Inter, system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px;
+}
+[data-testid="stMainBlockContainer"] [data-testid="stExpander"] details,
+[data-testid="stMainBlockContainer"] [data-testid="stDataFrame"] {
+    border: 1px solid var(--flavie-border); border-radius: 12px; overflow: hidden;
+}
+[data-testid="stMainBlockContainer"] [data-baseweb="select"] > div,
+[data-testid="stMainBlockContainer"] [data-baseweb="input"] {
+    background: white; color: var(--flavie-ink); border: 1px solid var(--flavie-border); border-radius: 10px;
+}
+[data-testid="stMainBlockContainer"] button[kind="primary"] {
+    background: var(--flavie-teal); border-color: var(--flavie-teal); color: white;
+}
+[data-testid="stMainBlockContainer"] button:is([kind="secondary"], [kind="secondaryFormSubmit"]) {
+    background: var(--flavie-fill); border-color: var(--flavie-border); color: var(--flavie-ink);
+}
+[data-testid="stMainBlockContainer"] :is(button, summary):focus-visible {
+    outline: 2px solid var(--flavie-teal); outline-offset: 2px;
+}
+@media (max-width: 750px) {
+    [data-testid="stMainBlockContainer"] { padding: 3rem 1rem 2rem; }
+    .flavie-brand h1 { font-size: 21px; }
+    .st-key-flavie_active_tab [role="tab"] { padding: 0 8px; font-size: 12px; }
+}
+
+/* Streamlit 1.67 uses React Aria tabs and native number inputs. */
+.st-key-flavie_active_tab [role="tablist"] { box-shadow: none; }
+.st-key-flavie_active_tab .react-aria-SelectionIndicator { display: none; }
+[data-testid="stMainBlockContainer"] [data-testid="stWidgetLabel"] p {
+    color: var(--flavie-muted); font-size: 13px;
+}
+[data-testid="stMainBlockContainer"] :is([data-testid="stNumberInputContainer"],
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"]) {
+    background-color: white; color: var(--flavie-ink);
+}
+[data-testid="stMainBlockContainer"] :is(input, [role="combobox"],
+[data-testid="stNumberInputContainer"] button, [data-testid="stExpander"] summary) {
+    color: var(--flavie-ink);
+}
+[data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary {
+    background: var(--flavie-surface);
+}
+[data-testid="stMainBlockContainer"] [data-baseweb="tag"] {
+    background: #dcefeb; color: #115e59;
+}
+[data-testid="stMainBlockContainer"] [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) {
+    background: #fff6e6; color: #854d0e;
+}
+div[data-baseweb="popover"] [role="listbox"] { background: white; }
+div[data-baseweb="popover"] [role="option"] { color: var(--flavie-ink); background: white; }
+div[data-baseweb="popover"] [role="option"]:hover { background: var(--flavie-fill); }
+[data-testid="stMainBlockContainer"] :is([data-testid="stSelectbox"], [data-testid="stMultiSelect"])
+div:has(> [role="combobox"]) { background: white; color: var(--flavie-ink); }

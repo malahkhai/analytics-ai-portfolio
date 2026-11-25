@@ -1,0 +1,21 @@
+{
+  "assessment": {
+    "evidence_ids": [
+      "I3",
+      "I4",
+      "I5",
+      "I6"
+    ],
+    "summary": "Key finding:\n\nWithin Retail Media, C024 (Sales) has the highest indicative contribution at €164,238.99, while C022 (Sales) has the lowest at €39,696.40. Both contributions are positive.\n\nBusiness implication:\n\nC024 recorded €570,160.39 in associated revenue and 9 won deals, compared with €195,784.21 and 8 won deals for C022. Although both campaigns have Sales objectives, these differences do not establish relative incremental efficiency. Revenue composition, deal values and attribution assumptions require further investigation.\n\nRecommended action:\n\nReconcile ecommerce-attributed revenue and CRM outcomes for both campaigns. Compare transaction values, campaign costs and sales conversion performance before considering budget reallocation or a controlled experiment."
+  },
+  "evidence_sha256": "9acbf5457d94c4bafc79e34b73e4e5993f5cb4dc22c1305fcc10b985fa73fad2",
+  "kind": "campaign_investigation",
+  "review": {
+    "description": "Gemini draft reviewed for financial accuracy, campaign objectives and attribution limitations.",
+    "origin": "gemini_generated_human_reviewed",
+    "source_draft": "campaign_retail_media_1795534007348811000.json",
+    "status": "human_reviewed"
+  },
+  "snapshot_version": 1,
+  "view_key": "campaign_retail_media"
+}
