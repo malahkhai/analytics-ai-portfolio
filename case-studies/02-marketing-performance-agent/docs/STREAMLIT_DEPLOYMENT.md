@@ -1,6 +1,6 @@
 # Flavie — Streamlit Community Cloud deployment
 
-Project 02 is a recruiter-facing synthetic-data demonstration. Public Demo Mode has no Gemini, BigQuery or Google-authentication requirement. The private local Live Mode remains available separately. This guide prepares publication; it does not authorize a commit, push or deployment.
+Project 02 is a recruiter-facing synthetic-data demonstration. Public Demo Mode has no Gemini, BigQuery or Google-authentication requirement. The private local Live Mode remains available separately.
 
 ## Exact application configuration
 
@@ -14,9 +14,9 @@ Project 02 is a recruiter-facing synthetic-data demonstration. Public Demo Mode 
 | Secrets | None; leave empty for the public demo |
 | Mode | Default `demo` when `FLAVIE_MODE` is unset |
 | Custom build/start command | None |
-| App URL | Choose/record only during actual deployment; currently unverified |
+| App URL | [Flavie public demo](https://performance-marketing-report-agent.streamlit.app/) |
 
-Create a new app for Project 02. Do not change Project 01's entrypoint, settings, requirements or secrets. Community Cloud discovers requirements beside the selected entrypoint. The existing requirement `streamlit>=1.55,<2` supports the stateful tabs and `.open` behavior used by the working app; SDK package installation does not enable Live Mode or require public credentials.
+Use the Project 02 app for this configuration. Community Cloud discovers requirements beside the selected entrypoint. The existing requirement `streamlit>=1.55,<2` supports the stateful tabs and `.open` behavior used by the working app; SDK package installation does not enable Live Mode or require public credentials.
 
 ## Required deployment package
 
@@ -78,7 +78,7 @@ git push origin main
 
 These commands include Project 02's existing functional changes and its packaged artifacts, not just documentation. Review the full staged diff before committing. Do not stage Project 01's SQL change.
 
-After the approved push, sign into [Streamlit Community Cloud](https://share.streamlit.io), create the Project 02 app using the exact configuration above, and wait for the build. Check all three views, all six historical assessments, budget scenario comparison and Excel download. Only after successful verification should the actual public URL be added to both READMEs in a separately reviewed change. There is no required external README-updater script.
+After an approved push, open the [live Flavie dashboard](https://performance-marketing-report-agent.streamlit.app/) and confirm Community Cloud has loaded the new revision. Check all three views, all six campaign investigations, the budget comparison, and the Excel download.
 
 ## Troubleshooting
 

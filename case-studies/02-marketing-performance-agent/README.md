@@ -2,11 +2,11 @@
 
 ## Flavie — Marketing Performance AI Analyst
 
-**Status:** Working portfolio case study · Streamlit Demo Mode ready for local review
+**Status:** Working portfolio case study · Public Streamlit demo
 
 **Stack:** Synthetic ecommerce and Salesforce-style CRM data · Python · BigQuery · dbt · Gemini · Streamlit
 
-[View the dashboard source](streamlit_app.py) · [Run or deploy the demo](docs/STREAMLIT_DEPLOYMENT.md)
+**[Open the live dashboard](https://performance-marketing-report-agent.streamlit.app/)** · [View the dashboard source](streamlit_app.py) · [Run or deploy the demo](docs/STREAMLIT_DEPLOYMENT.md)
 
 ### Business question
 
@@ -23,7 +23,7 @@ Python reporting → channel metrics and campaign evidence
              ↓
 Calibrated response curves → constrained 30-day allocations
              ↓
-Recommendation compared with proportional and manual scenarios
+Recommendation compared with the historical spend mix and stakeholder scenarios
              ↓
 Flavie → evidence-backed interpretation and validation actions
              ↓
@@ -51,18 +51,20 @@ Paid Search leads by indicative contribution. Online Video merits a different fo
 
 This example uses a **shared €50,000 budget**, one representative 30-day period, and a contribution objective. Paid Search, Paid Social, and Retail Media are eligible. The manual plan assigns €30,000, €10,000, and €10,000 to those channels respectively.
 
-| Scenario | Allocated | Unallocated | Modeled incremental indicative contribution |
-| --- | ---: | ---: | ---: |
-| Constrained recommendation | €48,605.21 | €1,394.79 | €40,501.60 |
-| Capacity-proportional baseline | €50,000.00 | €0.00 | €4,226.92 |
-| Manual Scenario A | €50,000.00 | €0.00 | €20,535.38 |
+| Scenario | Allocated | Unallocated | Modeled incremental indicative contribution | Versus current mix |
+| --- | ---: | ---: | ---: | ---: |
+| Continue the current mix | €50,000.00 | €0.00 | €4,690.24 | €0.00 |
+| Flavie's recommendation | €48,605.21 | €1,394.79 | €40,501.60 | +€35,811.36 |
+| Stakeholder Scenario A | €50,000.00 | €0.00 | €20,535.38 | +€15,845.14 |
+
+The current-mix benchmark assigns the additional budget using January–June 2026 spend shares among the eligible channels. If a channel reaches its supported limit, its excess stays unallocated. This keeps the benchmark tied to the observed channel mix while using the same response model and limits as the recommendation and stakeholder plans.
 
 The contribution objective can leave money unallocated when no eligible campaign offers positive modeled marginal contribution within the supported limits. A stakeholder can also choose revenue, purchases, or qualified leads as the objective and compare up to three manual plans. The example shows how a team could challenge a proposed spend plan before committing money. Its figures are synthetic scenario outputs. [Optimizer methodology](docs/BUDGET_OPTIMIZER_METHOD.md)
 
 ## What Flavie produces
 
 - An executive overview and six channel investigations, with the underlying evidence available to inspect.
-- A recommendation, proportional baseline, and manual comparisons using the same budget assumptions.
+- A recommendation, historical-spend benchmark, and up to three stakeholder scenarios using the same budget assumptions.
 - An explanation of the budget trade-off, a suggested validation step, saved JSON plans, and a multi-sheet Excel export.
 
 **Public Demo Mode** is the default. It loads seven approved historical assessments and computes budget explanations from the current Python results. Six snapshots are human-reviewed Gemini assessments. Online Video is analyst-authored and evidence-checked. Snapshots are verified against the current evidence before display. Demo Mode needs no secrets and makes no Gemini calls.
@@ -100,6 +102,6 @@ python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-**Testing:** 129 automated tests cover the datasets, scenario calculations, allocation constraints, and narrative validation.
+**Testing:** 132 automated tests cover the datasets, scenario calculations, allocation constraints, and narrative validation.
 
 For [Streamlit Community Cloud](docs/STREAMLIT_DEPLOYMENT.md), select `main` and `case-studies/02-marketing-performance-agent/streamlit_app.py`, use Python 3.14, and leave Secrets empty for Demo Mode.

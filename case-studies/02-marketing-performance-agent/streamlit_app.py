@@ -5,19 +5,21 @@ Numerical decisions are delegated to tested Python models. AI is optional.
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 from html import escape
+from math import log1p
 from pathlib import Path
 
 import streamlit as st
 
 from src.dashboard_reporting import (
-    campaign_evidence, overview_evidence, recommendation_evidence,
-    scenario_bundle, scenario_channel_rows, scenario_rows, validate_manual_scenarios,
+    allocation_status, campaign_evidence, overview_evidence, recommendation_evidence,
+    scenario_bundle, scenario_channel_rows, scenario_plans, scenario_rows, validate_manual_scenarios,
 )
 from src.flavie_ai import configured as flavie_ready, generate as flavie_generate
 from src.flavie_mode import current_mode, guarded_generate
 from src.flavie_budget_assessment import build_budget_assessment_from_bundle
-from src.streamlit_budget_adapter import channel_capacities
+from src.streamlit_budget_adapter import channel_capacities, compare
 from src.flavie_snapshot_store import load_snapshot, snapshot_path
 from src.flavie_storytelling import split_flavie_story
 from src.scenario_excel import scenario_excel_bytes
@@ -60,18 +62,276 @@ def research_notice():
     """)
 
 
+def display_value(value, column):
+    """Format the original display value using the column's units."""
+    if value is None:
+        return "–"
+    if isinstance(value, (int, float, Decimal)):
+        if "(€)" in column:
+            return f"{'−' if value < 0 else ''}€{abs(value):,.2f}"
+        if isinstance(value, int):
+            return f"{value:,}"
+        return f"{value:,.2f}"
+    return str(value)
+
+
+def chart_markup(rows, category, measure, *, signed=False, selectable=False):
+    """Draw labeled bars on a shared zero-based scale."""
+    values = [row[measure] for row in rows]
+    low = min([0, *values])
+    high = max([0, *values])
+    span = high - low or 1
+    zero = 100 * -low / span
+    if signed:
+        scale = max(abs(low), high) or 1
+        span, zero = 2 * scale, 50
+    bars = []
+    for row in rows:
+        value = row[measure]
+        width = 100 * abs(value) / span
+        left = zero - width if value < 0 else zero
+        tone = "negative" if value < 0 else "positive" if signed else "neutral"
+        name = escape(str(row[category]))
+        amount = escape(display_value(value, measure))
+        content = (
+            f'<span>{name}</span><span class="flavie-track" aria-hidden="true">'
+            f'<span class="flavie-zero" style="left:{zero:.5f}%"></span>'
+            f'<span class="flavie-bar" style="left:{left:.5f}%;width:{width:.5f}%"></span>'
+            f'</span><strong>{amount}</strong>'
+        )
+        if selectable:
+            content = (f'<button type="button" class="flavie-bar-row {tone}" '
+                       f'data-campaign="{name}" aria-pressed="false">{content}</button>')
+            bars.append(f'<li>{content}</li>')
+        else:
+            bars.append(f'<li class="flavie-bar-row {tone}">{content}</li>')
+    return (f'<ul class="flavie-bars" aria-label="{escape(measure)} by {escape(category)}">'
+            + "".join(bars) + "</ul>")
+
+
 def performance_chart(rows, category, measure, *, signed=False):
-    """Apply the reference's palette to the existing native Streamlit chart."""
-    chart_rows = [
-        {
-            category: row[category],
-            measure: row[measure],
-            "Bar colour": "#c2410c" if signed and row[measure] < 0
-            else "#1d6fd6" if signed else "#0f766e",
+    st.html(chart_markup(rows, category, measure, signed=signed))
+
+
+def campaign_funnel(row):
+    stages = (
+        ("Marketing leads", "Marketing leads"), ("CRM-captured leads", "CRM leads"),
+        ("MQLs", "MQLs"), ("SQLs", "SQLs"), ("Opportunities", "Opportunities"),
+        ("Won deals", "Won deals"),
+    )
+    largest = max(row[key] for _, key in stages)
+    previous = None
+    steps = []
+    for label, key in stages:
+        count = row[key]
+        width = 100 * log1p(count) / log1p(largest) if largest else 0
+        conversion = f" ({count / previous:.0%})" if previous else " (–)" if previous == 0 else ""
+        steps.append(
+            f'<li><span>{label}</span><span class="flavie-funnel-track" aria-hidden="true">'
+            f'<span style="width:{width:.4f}%"></span></span>'
+            f'<span>{count:,}<small>{conversion}</small></span></li>'
+        )
+        previous = count
+    measure = "Indicative contribution (€)"
+    contribution = row[measure]
+    tone = "negative" if contribution < 0 else "positive" if contribution > 0 else ""
+    return (
+        f'<article data-funnel="{escape(row["Campaign"])}" hidden>'
+        f'<header class="flavie-funnel-heading"><div>'
+        f'<h4>{escape(row["Campaign"])} · {escape(row["Campaign name"])}</h4>'
+        f'<span class="flavie-chip">{escape(row["Objective"])}</span> '
+        f'<span class="flavie-chip">{escape(row["Market"])}</span></div>'
+        f'<div class="flavie-funnel-total {tone}"><small>Indicative contribution</small>'
+        f'<strong>{escape(display_value(contribution, measure))}</strong></div></header>'
+        '<p class="flavie-evidence-label">Lead-to-win funnel · bar length on a log scale</p>'
+        f'<ul class="flavie-funnel-steps">{"".join(steps)}</ul>'
+        '<p class="flavie-evidence-label">Percentages show conversion from the previous stage.</p>'
+        '</article>'
+    )
+
+
+campaign_evidence_component = st.components.v2.component(
+    "flavie_campaign_evidence", html='<div class="flavie-campaign-evidence"></div>',
+    isolate_styles=False,
+    js="""
+    export default function ({data, parentElement}) {
+        const evidence = parentElement.querySelector(".flavie-campaign-evidence");
+        const previous = evidence.querySelector("[data-campaign][aria-pressed=true]")?.dataset.campaign;
+        if (evidence.dataset.channel !== data.channel || !evidence.firstElementChild) {
+            evidence.innerHTML = data.markup;
+            evidence.dataset.channel = data.channel;
         }
-        for row in rows
-    ]
-    st.bar_chart(chart_rows, x=category, y=measure, color="Bar colour", horizontal=True)
+        const controls = [...evidence.querySelectorAll("button[data-campaign]")];
+        const funnels = evidence.querySelectorAll("[data-funnel]");
+        const select = id => {
+            controls.forEach(button => button.setAttribute("aria-pressed", button.dataset.campaign === id));
+            funnels.forEach(panel => { panel.hidden = panel.dataset.funnel !== id; });
+        };
+        evidence.onclick = event => {
+            const target = event.target.closest("[data-campaign]");
+            if (target) select(target.dataset.campaign);
+        };
+        select(controls.some(button => button.dataset.campaign === previous)
+            ? previous : controls[0]?.dataset.campaign);
+        return () => { evidence.onclick = null; };
+    }
+    """,
+)
+
+
+def show_campaign_evidence(rows, channel):
+    if not rows:
+        st.info("No campaign evidence is available for this channel.")
+        return
+    chart = chart_markup(rows, "Campaign", "Indicative contribution (€)", signed=True, selectable=True)
+    columns = ("Campaign", "Campaign name", "Objective", "Market", "Spend (€)",
+               "Ecommerce revenue (€)", "CRM won revenue (€)", "Indicative contribution (€)")
+    table = table_markup([{column: row[column] for column in columns} for row in rows],
+                         "Campaigns", selectable=True)
+    funnels = "".join(campaign_funnel(row) for row in rows)
+    campaign_evidence_component(key="campaign_evidence", data={
+        "channel": channel,
+        "markup": (
+            '<div class="flavie-evidence-grid"><div class="flavie-evidence-card">'
+            '<p class="flavie-evidence-label">Indicative contribution by campaign (€) · select a bar for its funnel</p>'
+            f'{chart}</div><div class="flavie-evidence-card" aria-live="polite">{funnels}</div></div>'
+            f'{table}'
+        ),
+    })
+
+
+def table_markup(rows, label, *, selectable=False):
+    """Render a readable, scrollable table from the unmodified results."""
+    if not rows:
+        return ""
+    columns = list(rows[0])
+    headings = "".join(f'<th scope="col">{escape(column)}</th>' for column in columns)
+    parts = []
+    for row in rows:
+        name = escape(str(row[columns[0]]))
+        row_attribute = f' data-campaign="{name}"' if selectable else ""
+        row_label = (f'<button type="button" aria-pressed="false"{row_attribute}>{name}</button>'
+                     if selectable else name)
+        cells = [f'<th scope="row">{row_label}</th>']
+        for column in columns[1:]:
+            value = row.get(column)
+            tone = ""
+            if "contribution" in column.lower() and isinstance(value, (int, float, Decimal)):
+                tone = "negative" if value < 0 else "positive" if value > 0 else ""
+            cells.append(f'<td class="{tone}">{escape(display_value(value, column))}</td>')
+        parts.append(f"<tr{row_attribute}>" + "".join(cells) + "</tr>")
+    return (
+        f'<div class="flavie-table-scroll" role="region" tabindex="0" aria-label="{escape(label)}">'
+        f'<table class="flavie-table"><caption>{escape(label)}</caption>'
+        f'<thead><tr>{headings}</tr></thead><tbody>{"".join(parts)}</tbody></table></div>'
+    )
+
+
+def results_table(rows, label):
+    if rows:
+        st.html(table_markup(rows, label))
+
+
+def sync_input(source, target):
+    st.session_state[target] = st.session_state[source]
+
+
+@st.cache_data(show_spinner=False, max_entries=32)
+def reference_plans(budget, channels, objective):
+    report = compare(cached_inputs(), budget, list(channels), dict.fromkeys(channels, 0),
+                     objective, historical_mix=True)
+    return {key: report["summary"][key] for key in ("recommended", "current_mix")}
+
+
+def start_from_recommendation(budget, channels, objective, scenario_index):
+    try:
+        recommended = reference_plans(budget, tuple(channels), objective)["recommended"]
+        for channel in channels:
+            key = f"sc{scenario_index}_{channel.replace(' ', '_')}"
+            amount = float(recommended["channel_results"][channel]["additional_budget_eur"])
+            st.session_state[key] = amount
+            st.session_state[f"{key}_slider"] = amount
+        st.session_state[f"sc{scenario_index}_enabled"] = True
+    except (ValueError, ArithmeticError, KeyError) as exc:
+        st.session_state["recommendation_editor_error"] = str(exc)
+
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def comparison_preview(budget, channels, objective, scenarios):
+    return scenario_bundle(cached_inputs(), budget, list(channels), objective, scenarios)
+
+
+ALLOCATION_COLORS = {
+    "Paid Search": "#0f766e", "Paid Social": "#7c3aed", "Retail Media": "#1d6fd6",
+    "Affiliate": "#85602d", "Online Video": "#a74622", "Programmatic Display": "#53647e",
+    "Unallocated": "#cbd5e1",
+}
+
+
+def allocation_overview(bundle):
+    """Display the reference's aligned allocation, contribution, and delta columns."""
+    budget = float(bundle["requested_additional_budget_eur"])
+    channels = bundle["eligible_channels"]
+    items = scenario_plans(bundle)
+    measure = "Indicative contribution (€)"
+    contribution_key = "modeled_incremental_indicative_contribution_eur"
+    benchmark = Decimal(bundle["current_mix"][contribution_key])
+    legend = "".join(
+        f'<span><i style="background:{ALLOCATION_COLORS[channel]}"></i>{escape(channel)}</span>'
+        for channel in [*channels, "Unallocated"]
+    )
+    contribution_scale = max(abs(Decimal(result[contribution_key])) for _, _, result in items) or 1
+    recommended_channels = bundle["recommended"]["channel_results"]
+    mix = ", ".join(
+        f"{float(recommended_channels[channel]['additional_budget_eur']) / budget:.0%} to {channel}"
+        for channel in channels if float(recommended_channels[channel]["additional_budget_eur"]) > 0
+    )
+    cash = float(bundle["recommended"]["unallocated_budget_eur"])
+    mix_text = (f"The model allocates {mix}." if mix else "The model leaves the budget unallocated.")
+    if mix and cash:
+        mix_text += f" {eur(cash, 2)} remains unallocated."
+    plans = []
+    for plan_id, name, result in items:
+        allocations = {
+            channel: float(result["channel_results"][channel]["additional_budget_eur"])
+            for channel in channels
+        }
+        allocations["Unallocated"] = float(result["unallocated_budget_eur"])
+        summary = " · ".join(
+            f"{channel} {display_value(amount, measure)}" for channel, amount in allocations.items()
+        )
+        bars = "".join(
+            f'<span style="width:{100 * amount / budget:.5f}%;background:{ALLOCATION_COLORS[channel]}"></span>'
+            for channel, amount in allocations.items()
+        )
+        contribution = Decimal(result[contribution_key])
+        delta = contribution - benchmark
+        difference = "Benchmark" if plan_id == "current_mix" else f"{display_value(delta, measure)} vs current mix"
+        budget_label = (
+            f"{eur(result['allocated_additional_budget_eur'], 2)} allocated · "
+            f"{eur(result['unallocated_budget_eur'], 2)} unallocated"
+        )
+        tone = "negative" if delta < 0 else "positive" if delta > 0 else ""
+        width = 100 * abs(contribution) / contribution_scale
+        fill = "#c2410c" if contribution < 0 else "#0f766e"
+        plans.append(
+            f'<div class="flavie-allocation-plan"><div><strong>{escape(name)}</strong>'
+            f'<small>{budget_label}</small><small>{escape(summary)}</small></div>'
+            f'<div class="flavie-allocation-track" aria-hidden="true">{bars}</div>'
+            f'<div><strong>{display_value(contribution, measure)}</strong>'
+            f'<div class="flavie-contribution-track" aria-hidden="true">'
+            f'<span style="width:{width:.4f}%;background:{fill}"></span></div></div>'
+            f'<small class="{tone}">{difference}</small></div>'
+        )
+    st.html(
+        '<div class="flavie-allocation-intro">'
+        '<div class="flavie-card-heading"><strong>Projected indicative contribution · 1 month</strong>'
+        '<span class="flavie-chip">Validated response model</span></div>'
+        f'<p>{escape(mix_text)}</p><p>The current mix follows historical spend shares '
+        'across eligible channels. Funds above a channel’s limit stay unallocated.</p>'
+        f'<div class="flavie-allocation-legend">{legend}</div></div>'
+        + "".join(plans)
+    )
 
 
 def eur(value, decimals=0):
@@ -342,55 +602,86 @@ with report_tab:
     ecom = sum(r["Ecommerce revenue (€)"] for r in history)
     crm = sum(r["CRM won revenue (€)"] for r in history)
     cont = sum(r["Indicative contribution (€)"] for r in history)
-    kpis = [("Marketing spend", spend), ("Ecommerce revenue", ecom),
-            ("CRM closed-won revenue", crm), ("Associated revenue", ecom + crm),
-            ("Indicative contribution", cont)]
+    kpis = [("Marketing spend", spend, "Jan–Jun 2026"),
+            ("Ecommerce revenue", ecom, "Attributed to paid media"),
+            ("CRM closed-won revenue", crm, "Cohort outcomes to Sep 2026"),
+            ("Associated revenue", ecom + crm, "Ecommerce + CRM"),
+            ("Indicative contribution", cont, f"€{cont / spend:.2f} per € of spend" if spend else "")]
     with st.container(key="overview-metrics"):
         cols = st.columns(len(kpis))
-        for col, (label, value) in zip(cols, kpis):
-            col.metric(label, eur(value))
+        for col, (label, value, note) in zip(cols, kpis):
+            col.html(
+                f'<div class="flavie-kpi"><span>{escape(label)}</span>'
+                f'<strong>{eur(value)}</strong><small>{escape(note)}</small></div>'
+            )
     st.caption("Associated revenue combines distinct ecommerce and CRM streams. Indicative contribution excludes unmodeled costs and awareness effects.")
 
     with st.container(key="overview-assessment"):
         flavie_panel("executive_overview", overview_evidence(history), "overview",
                      "Flavie's Executive Summary", active=report_tab.open)
-    st.divider()
     st.subheader("Channel performance")
     with st.container(key="channel-chart"):
-        measure = st.radio("View performance", [
-            "Spend (€)", "Associated revenue (€)", "Indicative contribution (€)",
-            "Ecommerce revenue (€)", "CRM won revenue (€)", "Purchases",
-            "Marketing leads", "CRM-captured leads", "Opportunities",
-        ], horizontal=True)
-        performance_chart(history, "Channel", measure, signed="contribution" in measure)
-    st.markdown("**Detailed channel results**")
-    st.dataframe(history, hide_index=True, width='stretch')
+        primary_metrics = {
+            "Spend": "Spend (€)",
+            "Associated revenue": "Associated revenue (€)",
+            "Indicative contribution": "Indicative contribution (€)",
+        }
+        selection = st.segmented_control(
+            "View performance", list(primary_metrics),
+            default="Indicative contribution", label_visibility="collapsed",
+        )
+        measure = primary_metrics[selection or "Indicative contribution"]
+        st.caption(f"{measure} by channel")
+        ranked = sorted(history, key=lambda row: row[measure], reverse=True)
+        performance_chart(ranked, "Channel", measure, signed="contribution" in measure.lower())
+    financial_columns = list(history[0])[:7]
+    financial_rows = [{column: row[column] for column in financial_columns} for row in ranked]
+    financial_rows.append({
+        "Channel": "Total", "Spend (€)": spend, "Ecommerce revenue (€)": ecom,
+        "CRM won revenue (€)": crm, "Associated revenue (€)": ecom + crm,
+        "Indicative contribution (€)": cont, "Ecommerce ROAS": ecom / spend if spend else None,
+    })
+    results_table(financial_rows, "Detailed channel results")
+    with st.expander("Show funnel metrics (purchases, leads, opportunities)"):
+        funnel_columns = ["Channel", *list(history[0])[7:]]
+        results_table([{column: row[column] for column in funnel_columns} for row in ranked],
+                      "Channel funnel metrics")
+        extra = st.selectbox("Additional performance metric", [
+            "Ecommerce revenue (€)", "CRM won revenue (€)", *funnel_columns[1:],
+        ])
+        performance_chart(history, "Channel", extra)
     st.caption("Historical channel averages and direct ROAS alone cannot prove incremental profitability or the value of awareness advertising.")
 
 with investigation_tab:
     research_notice()
     st.subheader("Campaign-level performance investigation")
-    channel = st.selectbox("Select any channel", list(CHANNELS), index=list(CHANNELS).index("Paid Social"))
+    channel = st.pills("Channel", list(CHANNELS), default="Paid Social",
+                       label_visibility="collapsed", key="campaign_channel") or "Paid Social"
     campaigns = campaign_history(data, channel)
     negative = [r for r in campaigns if r["Indicative contribution (€)"] < 0]
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Campaigns", len(campaigns))
-    c2.metric("Negative contributors", len(negative))
-    c3.metric("Indicative contribution", eur(sum(r["Indicative contribution (€)"] for r in campaigns)))
+    with st.container(key="campaign-metrics"):
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Campaigns", len(campaigns))
+        c2.metric("Negative contributors", f"{len(negative)} of {len(campaigns)}")
+        c3.metric("Indicative contribution", eur(sum(r["Indicative contribution (€)"] for r in campaigns)))
     with st.container(key="campaign-assessment"):
         flavie_panel("campaign_investigation", campaign_evidence(campaigns, channel),
                      f"campaign_{channel.replace(' ', '_')}", "Flavie's Campaign Assessment", active=investigation_tab.open)
-    st.markdown("#### Campaign evidence")
-    with st.container(key="campaign-chart"):
-        performance_chart(campaigns, "Campaign", "Indicative contribution (€)", signed=True)
-    st.dataframe(campaigns, hide_index=True, width='stretch')
+    st.markdown("### Campaign evidence")
+    show_campaign_evidence(campaigns, channel)
+    with st.expander("All campaign metrics"):
+        results_table(campaigns, "Detailed campaign results")
     st.caption("These synthetic acquisition-cohort measures do not measure brand lift, unmodeled CRM sales costs, or causal incrementality.")
 
 with budget_tab:
     research_notice()
     st.subheader("Shared incremental budget simulator")
-    st.write("Set one overall additional budget, choose eligible channels and compare up to **three named manual allocations** against the model's recommendation.")
-    plan_column, scenarios_column = st.columns([1, 2], gap="large")
+    st.caption("Set one additional budget, choose eligible channels and compare the current mix, Flavie’s recommendation, and up to three stakeholder plans.")
+    with st.container(key="budget-layout"):
+        plan_column, results_column = st.columns([0.28, 0.72], gap="small")
+    with results_column:
+        comparison_panel = st.empty()
+        editor_panel = st.container(key="manual-scenarios")
     with plan_column:
         plan_inputs = st.container(key="plan-inputs")
         with st.expander("Restore previously saved scenario inputs (JSON)"):
@@ -411,30 +702,51 @@ with budget_tab:
                         raise ValueError("Unsupported saved business objective")
                     validate_manual_scenarios(saved_budget, allowed, plans)
                     st.session_state["budget_input"] = saved_budget
+                    st.session_state["budget_slider"] = saved_budget
                     st.session_state["months_input"] = saved_months
                     st.session_state["objective_input"] = next(k for k,v in OBJECTIVE_LABELS.items() if v == objective)
                     st.session_state["eligible_input"] = allowed
+                    plans_by_slot = {}
+                    for index, plan in enumerate(plans, start=1):
+                        slot = plan.get("slot", index)
+                        plans_by_slot[slot] = {
+                            "slot": slot,
+                            "name": plan["name"].strip(),
+                            "allocations": {
+                                channel: float(plan["allocations"].get(channel, 0))
+                                for channel in allowed
+                            },
+                        }
                     for i in range(3):
-                        saved = plans[i] if i < len(plans) else None
+                        saved = plans_by_slot.get(i + 1)
                         st.session_state[f"sc{i}_enabled"] = bool(saved)
                         st.session_state[f"sc{i}_name"] = saved["name"] if saved else f"Scenario {chr(65+i)}"
                         for channel_name in CHANNELS:
                             key = f"sc{i}_{channel_name.replace(' ', '_')}"
-                            st.session_state[key] = int(saved["allocations"].get(channel_name, 0)) if saved else 0
-                    st.session_state["saved_plan"] = incoming
+                            amount = float(saved["allocations"].get(channel_name, 0)) if saved else 0.0
+                            st.session_state[key] = amount
+                            st.session_state[f"{key}_slider"] = amount
+                    st.session_state["saved_plan"] = {
+                        **incoming, "budget_eur": saved_budget, "planning_months": saved_months,
+                        "manual_scenarios": [plans_by_slot[slot] for slot in sorted(plans_by_slot)],
+                    }
                     st.session_state.pop("latest_bundle", None)
                     st.rerun()
                 except (KeyError, TypeError, ValueError, UnicodeDecodeError, StopIteration) as exc:
                     st.error(f"Could not restore scenario file: {exc}")
         with plan_inputs:
             st.markdown("### Plan inputs")
-            st.session_state.setdefault("budget_input", 50000)
-            st.session_state.setdefault("months_input", 1)
-            st.session_state.setdefault("objective_input", list(OBJECTIVE_LABELS)[0])
-            st.session_state.setdefault("eligible_input", ["Paid Search", "Paid Social", "Retail Media"])
             budget = st.number_input("Additional marketing budget (€)", min_value=100, max_value=150000,
-                                     step=1000, key="budget_input")
-            months = st.number_input("Planning horizon (months)", min_value=1, max_value=8, step=1, key="months_input")
+                                     value=50000, step=1000, key="budget_input", on_change=sync_input,
+                                     args=("budget_input", "budget_slider"))
+            st.slider("Additional marketing budget slider (€)", 100, 150000, value=50000, step=1,
+                      key="budget_slider", label_visibility="collapsed", on_change=sync_input,
+                      args=("budget_slider", "budget_input"))
+            slider_styles = [
+                f".st-key-budget_slider{{--flavie-progress:{100 * (budget - 100) / 149900:.4f}%;}}"
+            ]
+            months = st.pills("Planning horizon (months)", list(range(1, 9)), default=1,
+                              key="months_input") or 1
             if months > 1:
                 st.warning("The current response model supports a representative 30-day planning period only. "
                            "An eight-month forecast needs month-by-month seasonality, response and CRM sales-cycle modeling. "
@@ -442,25 +754,35 @@ with budget_tab:
             else:
                 st.caption("Planning basis: 30-day representative historical context. Not a dated future forecast.")
             objective_label = st.selectbox("Investment objective", list(OBJECTIVE_LABELS), key="objective_input")
-            selected = st.multiselect("Eligible paid channels", list(CHANNELS), key="eligible_input")
+            selected = st.pills("Eligible paid channels", list(CHANNELS), selection_mode="multi",
+                                default=["Paid Search", "Paid Social", "Retail Media"], key="eligible_input")
             safe_capacities = channel_capacities(data, selected) if selected else {}
             st.caption("Unselected channels receive no additional funding. Salesforce CRM sales are modeled outcomes, not a separate investment channel.")
             if not selected:
                 st.warning("Select at least one eligible channel before creating scenarios.")
 
-    with scenarios_column:
-        comparison_panel = st.empty()
-        st.markdown("### Manual investment scenarios")
-        st.caption("Name and save up to three plans. Enter channel allocations; unused cash is allowed. "
-                   "The name and allocations are saved for this browser session and can be downloaded as JSON.")
+    with editor_panel:
+        title_column, save_column = st.columns([3, 1.4], vertical_alignment="center")
+        with title_column:
+            st.html('<div class="flavie-editor-heading"><strong>Manual investment scenarios</strong>'
+                    '<small>Name and save up to three plans. Unused cash is allowed.</small></div>')
+        save_slot = save_column.empty()
         current = []
         capacity_exceeded = False
-        for i, letter in enumerate(("A", "B", "C")):
-            with st.expander(f"Scenario {letter}", expanded=(i == 0)):
-                st.session_state.setdefault(f"sc{i}_enabled", i == 0)
-                st.session_state.setdefault(f"sc{i}_name", f"Scenario {letter}")
-                enabled = st.checkbox("Include this scenario", key=f"sc{i}_enabled")
-                name = st.text_input("Scenario name", key=f"sc{i}_name", max_chars=60)
+        scenario_tabs = st.tabs(["Scenario A", "Scenario B", "Scenario C"], key="scenario_tabs")
+        error = st.session_state.pop("recommendation_editor_error", "")
+        if error:
+            st.error(f"Could not load the model recommendation: {error}")
+        for i, tab in enumerate(scenario_tabs):
+            letter = chr(65 + i)
+            with tab:
+                name_col, include_col, start_col = st.columns([1.7, 1, 1.35], vertical_alignment="bottom")
+                name = name_col.text_input("Scenario name", value=f"Scenario {letter}",
+                                           key=f"sc{i}_name", max_chars=60)
+                enabled = include_col.checkbox("Include in comparison", value=(i == 0), key=f"sc{i}_enabled")
+                start_col.button("Start from model recommendation", key=f"sc{i}_start",
+                                 disabled=(not selected or months != 1), on_click=start_from_recommendation,
+                                 args=(budget, selected, OBJECTIVE_LABELS[objective_label], i))
                 entered = {}
                 if enabled and selected:
                     cols = st.columns(min(len(selected), 3))
@@ -468,34 +790,47 @@ with budget_tab:
                         defaults = {"Paid Search": 30000, "Paid Social": 10000, "Retail Media": 10000} if i == 0 else {}
                         with cols[j % len(cols)]:
                             widget_key = f"sc{i}_{channel_name.replace(' ', '_')}"
-                            st.session_state.setdefault(widget_key, defaults.get(channel_name, 0))
-                            entered[channel_name] = st.number_input(
-                                f"{channel_name} (€)", min_value=0, max_value=150000,
-                                step=100, key=widget_key,
-                            )
-
+                            slider_key = f"{widget_key}_slider"
+                            default_amount = float(defaults.get(channel_name, 0))
                             capacity = safe_capacities[channel_name]
-
-                            st.caption(
-                                f"Model-supported capacity: €{capacity:,.2f}"
+                            entered[channel_name] = st.number_input(
+                                f"{channel_name} (€)", min_value=0.0, max_value=150000.0,
+                                help=f"Model-supported capacity: €{capacity:,.2f}",
+                                value=default_amount, step=100.0, key=widget_key, on_change=sync_input,
+                                args=(widget_key, slider_key),
+                            )
+                            st.slider(f"{channel_name} allocation slider (€)", 0.0, 150000.0,
+                                      value=default_amount, step=0.01,
+                                      key=slider_key, label_visibility="collapsed",
+                                      on_change=sync_input, args=(slider_key, widget_key))
+                            slider_styles.append(
+                                f".st-key-{slider_key}{{--flavie-progress:"
+                                f"{100 * entered[channel_name] / 150000:.4f}%;}}"
                             )
 
-                            if entered[channel_name] > capacity:
-                                capacity_exceeded = True
-                                excess = entered[channel_name] - capacity
-
-                                st.warning(
-                                    f"Allocation exceeds supported capacity "
-                                    f"by {eur(excess)}."
-                                )
-                    total = sum(entered.values())
-                    st.caption(f"Manual allocation {eur(total)} / {eur(budget)} · Unallocated {eur(budget-total)}")
-                    if total > budget:
+                    remaining, excess_by_channel = allocation_status(entered, budget, safe_capacities)
+                    if excess_by_channel:
+                        capacity_exceeded = True
+                        for channel_name, excess in excess_by_channel.items():
+                            st.warning(f"{channel_name} exceeds its supported capacity by {eur(excess, 2)}.")
+                    total = Decimal(budget) - remaining
+                    width = min(100, 100 * total / budget)
+                    fill = "#c2410c" if remaining < 0 else "#0f766e"
+                    remainder = (f"Over budget {eur(-remaining, 2)}" if remaining < 0
+                                 else f"Unallocated {eur(remaining, 2)}")
+                    st.html(
+                        '<div class="flavie-editor-total">'
+                        f'<div class="flavie-contribution-track" aria-hidden="true">'
+                        f'<span style="width:{width:.4f}%;background:{fill}"></span></div>'
+                        f'<small>Manual allocation <strong>{eur(total, 2)} / {eur(budget, 2)}</strong>'
+                        f' · <strong>{remainder}</strong></small></div>'
+                    )
+                    if remaining < 0:
                         st.warning("This scenario exceeds the single shared budget.")
                 if enabled:
-                    current.append({"name": name.strip(), "allocations": entered})
+                    current.append({"slot": i + 1, "name": name.strip(), "allocations": entered})
 
-        if st.button(
+        if save_slot.button(
             "Save named scenarios",
             disabled=(not selected or months > 1 or capacity_exceeded),
         ):
@@ -524,13 +859,13 @@ with budget_tab:
                 data=json.dumps(plan, indent=2), file_name="flavie_saved_scenarios.json",
                 mime="application/json")
             st.caption("Downloaded JSON persists after the browser session ends; session-state saves alone do not.")
-        if not plan_is_current:
+        if plan and not plan_is_current:
             st.warning(
                 "Current inputs differ from the saved scenarios, "
                 "including possible changes to manual allocations. "
                 "Save named scenarios again before comparing."
             )
-        elif st.button(
+        elif plan_is_current and st.button(
             "Compare saved scenarios",
             type="primary",
             disabled=(months != 1),
@@ -550,28 +885,62 @@ with budget_tab:
         if plan_is_current
         else None
         )
-    if bundle:
+    st.html("<style>" + "".join(slider_styles) + "</style>")
+    preview = bundle
+    if budget_tab.open and preview is None and months == 1 and selected:
+        objective = OBJECTIVE_LABELS[objective_label]
+        try:
+            if current and not capacity_exceeded:
+                validate_manual_scenarios(budget, selected, current)
+                preview = comparison_preview(budget, tuple(selected), objective, current)
+        except (ValueError, ArithmeticError, AssertionError, KeyError):
+            # Pending edits may be incomplete; the benchmark can still be shown.
+            pass
+        if preview is None:
+            try:
+                preview = {
+                    **reference_plans(budget, tuple(selected), objective),
+                    "manual_scenarios": [],
+                    "eligible_channels": selected,
+                    "requested_additional_budget_eur": budget,
+                }
+            except (ValueError, ArithmeticError, AssertionError, KeyError) as exc:
+                with comparison_panel.container():
+                    st.warning(f"The recommendation is unavailable: {exc}")
+    if preview is not None:
         with comparison_panel.container():
             with st.container(key="scenario-comparison"):
-                st.divider()
-                st.markdown("### Scenario comparison — 30-day model")
-                st.caption(f"Shared budget: {eur(bundle['requested_additional_budget_eur'])} · Objective: {bundle['objective']}. "
-                           "All displayed scenarios use the same eligible channels and model assumptions.")
+                allocation_overview(preview)
+    elif months != 1 or not selected:
+        with comparison_panel.container():
+            with st.container(key="scenario-comparison"):
+                st.markdown("### Projected indicative contribution")
+                st.caption("Choose a one-month horizon and at least one eligible channel to view the model results.")
+
+    if bundle:
+        with results_column:
+            with st.expander("Model details, analysis and exports"):
                 comparisons = scenario_rows(bundle)
-                st.dataframe(comparisons, hide_index=True, width='stretch')
-                which = st.selectbox("Inspect a scenario", [r["Scenario"] for r in comparisons])
-                channel_rows = scenario_channel_rows(bundle, which)
-                col_a, col_b = st.columns(2)
-                with col_a:
-                    st.markdown("**Additional budget by channel**")
-                    performance_chart(channel_rows, "Channel", "Additional budget (€)")
-                with col_b:
-                    metric = st.selectbox("Projected channel outcome", [
-                        "Indicative contribution (€)", "Ecommerce revenue (€)",
-                        "Eventual CRM revenue (€)", "Projected purchases", "Projected marketing leads",
-                    ])
-                    performance_chart(channel_rows, "Channel", metric, signed="contribution" in metric)
-                st.dataframe(channel_rows, hide_index=True, width='stretch')
+                with st.expander("Detailed comparison and channel charts"):
+                    results_table(comparisons, "Scenario results")
+                    labels = {
+                        plan_id: f"Stakeholder plan {plan_id.partition('_')[2]} · {label}"
+                        if plan_id.startswith("manual_") else label
+                        for plan_id, label, _ in scenario_plans(bundle)
+                    }
+                    which = st.selectbox("Inspect a scenario", list(labels), format_func=labels.__getitem__)
+                    channel_rows = scenario_channel_rows(bundle, which)
+                    col_a, col_b = st.columns(2)
+                    with col_a:
+                        st.markdown("**Additional budget by channel**")
+                        performance_chart(channel_rows, "Channel", "Additional budget (€)")
+                    with col_b:
+                        metric = st.selectbox("Projected channel outcome", [
+                            "Indicative contribution (€)", "Ecommerce revenue (€)",
+                            "Eventual CRM revenue (€)", "Projected purchases", "Projected marketing leads",
+                        ])
+                        performance_chart(channel_rows, "Channel", metric, signed="contribution" in metric.lower())
+                    results_table(channel_rows, "Scenario channel results")
                 if current_mode() == "demo":
                     assessment = build_budget_assessment_from_bundle(bundle)
 

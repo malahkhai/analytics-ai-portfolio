@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from decimal import Decimal
+from decimal import Decimal, ROUND_DOWN
 from pathlib import Path
 
 from src.budget_optimizer import OBJECTIVES, _metric, _prepare_curves, optimize
@@ -109,6 +109,31 @@ def _manual_campaign_plan(campaigns, channel_allocations, safe_headroom, eligibl
     return output
 
 
+def _historical_mix_plan(campaigns, daily, safe_headroom, eligible, budget):
+    """Preserve historical channel spend shares and leave capped funds unallocated."""
+    spend = dict.fromkeys(eligible, Decimal("0"))
+    capacity = dict.fromkeys(eligible, Decimal("0"))
+    for row in daily:
+        if row["channel"] in spend:
+            spend[row["channel"]] += _money(row["actual_spend_eur"])
+    for campaign in campaigns:
+        channel = campaign["channel"]
+        if channel in capacity:
+            capacity[channel] += safe_headroom[campaign["campaign_id"]]
+    total_spend = sum(spend.values())
+    targets = dict.fromkeys(eligible, Decimal("0.00"))
+    if total_spend:
+        shares = {channel: budget * value / total_spend for channel, value in spend.items()}
+        targets = {channel: share.quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+                   for channel, share in shares.items()}
+        extra_cents = int((budget - sum(targets.values())) * 100)
+        ranked = sorted(eligible, key=lambda channel: (targets[channel] - shares[channel], channel))
+        for channel in ranked[:extra_cents]:
+            targets[channel] += Decimal("0.01")
+    bounded = {channel: min(targets[channel], capacity[channel]) for channel in eligible}
+    return _manual_campaign_plan(campaigns, bounded, safe_headroom, eligible, budget)
+
+
 def _summary(report, objective):
     return {
         "allocated_additional_budget_eur": report["allocated_additional_budget_eur"],
@@ -150,7 +175,8 @@ def _summary(report, objective):
 
 def compare_allocations(campaigns, daily, crm_leads, crm_opps, calibration,
                         extra_budget_eur="50000.00", manual_channels=None,
-                        eligible_channels=None, objective="contribution", step_eur="100.00"):
+                        eligible_channels=None, objective="contribution", step_eur="100.00",
+                        *, historical_mix=False):
     """Compare manual, safe proportional, and heuristic allocations on one basis.
 
     manual_channels example: {"Paid Search": "30000.00", "Retail Media": "20000.00"}
@@ -167,16 +193,20 @@ def compare_allocations(campaigns, daily, crm_leads, crm_opps, calibration,
 
     safe_headroom = _safe_headroom(campaigns, daily, crm_leads, crm_opps, calibration, eligible)
     manual_campaigns = _manual_campaign_plan(campaigns, manual_channels, safe_headroom, eligible, requested)
-    proportional_campaigns = _allocate_proportionally(safe_headroom, requested)
+    baseline_name = "current_mix" if historical_mix else "proportional"
+    if historical_mix:
+        baseline_campaigns = _historical_mix_plan(campaigns, daily, safe_headroom, eligible, requested)
+    else:
+        baseline_campaigns = _allocate_proportionally(safe_headroom, requested)
 
     manual = simulate(campaigns, daily, crm_leads, crm_opps, calibration,
                       requested, eligible, campaign_allocations_eur=manual_campaigns)
-    proportional = simulate(campaigns, daily, crm_leads, crm_opps, calibration,
-                            requested, eligible, campaign_allocations_eur=proportional_campaigns)
+    baseline = simulate(campaigns, daily, crm_leads, crm_opps, calibration,
+                        requested, eligible, campaign_allocations_eur=baseline_campaigns)
     recommended = optimize(campaigns, daily, crm_leads, crm_opps, calibration,
                            requested, eligible, objective=objective, step_eur=step_eur)
 
-    reports = {"manual": manual, "recommended": recommended, "proportional": proportional}
+    reports = {"manual": manual, "recommended": recommended, baseline_name: baseline}
     for title, report in reports.items():
         if report["extrapolation_campaign_ids"]:
             raise AssertionError(f"{title} allocated beyond observed training spend")
@@ -187,7 +217,7 @@ def compare_allocations(campaigns, daily, crm_leads, crm_opps, calibration,
 
     return {
         "agent": "Marketing Performance Agent",
-        "scenario_type": "manual_vs_recommended_vs_safe_proportional",
+        "scenario_type": f"manual_vs_recommended_vs_{'current_mix' if historical_mix else 'safe_proportional'}",
         "objective": objective,
         "eligible_channels": eligible,
         "requested_additional_budget_eur": str(_cent(requested)),

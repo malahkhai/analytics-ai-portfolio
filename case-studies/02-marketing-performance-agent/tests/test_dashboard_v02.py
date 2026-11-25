@@ -1,5 +1,6 @@
 import json
 import unittest
+from decimal import Decimal
 from zipfile import ZipFile
 from io import BytesIO
 from xml.etree import ElementTree as ET
@@ -8,7 +9,7 @@ from src.streamlit_budget_adapter import channel_history, campaign_history, load
 from src.dashboard_reporting import (
     scenario_bundle, scenario_rows, scenario_channel_rows,
     recommendation_evidence, overview_evidence, campaign_evidence,
-    validate_manual_scenarios,
+    allocation_status, validate_manual_scenarios,
 )
 from src.scenario_excel import scenario_excel_bytes
 from src.flavie_ai import validate_narrative
@@ -45,7 +46,13 @@ class DashboardV02Tests(unittest.TestCase):
         self.assertEqual(len(rows), 4)
         self.assertEqual(rows[2]["Scenario"], "Scenario A - Acquisition")
         self.assertEqual(rows[3]["Scenario"], "Scenario B - Cautious")
-        self.assertAlmostEqual(rows[1]["Indicative contribution (€)"], 4226.92, places=2)
+        benchmark = rows[1]
+        self.assertEqual(benchmark["Scenario"], "Continue the current mix")
+        self.assertEqual(benchmark["Indicative contribution (€)"], 4690.24)
+        self.assertEqual(benchmark["Versus current mix (€)"], 0)
+        self.assertEqual({r["Channel"]: r["Additional budget (€)"]
+                          for r in scenario_channel_rows(self.bundle, "current_mix")},
+                         {"Paid Search": 14607.09, "Paid Social": 21863.31, "Retail Media": 13529.60})
         self.assertAlmostEqual(rows[0]["Projected MQLs"], 118.01, places=2)
         self.assertEqual(self.bundle["planning_period_days"], 30)
 
@@ -61,6 +68,38 @@ class DashboardV02Tests(unittest.TestCase):
     def test_three_scenarios_supported(self):
         a = self.plan + [{"name": "Scenario C", "allocations": {"Paid Social": 5000}}]
         validate_manual_scenarios(50000, ["Paid Search","Paid Social","Retail Media"], a)
+
+    def test_current_mix_keeps_capacity_overflow_unallocated(self):
+        channels = ["Paid Search", "Paid Social", "Retail Media"]
+        bundle = scenario_bundle(self.data, 150000, channels, "contribution", self.plan)
+        current_mix = bundle["current_mix"]
+        self.assertEqual(current_mix["allocated_additional_budget_eur"], "118022.36")
+        self.assertEqual(current_mix["unallocated_budget_eur"], "31977.64")
+        self.assertEqual(current_mix["channels"]["Affiliate"], "0.00")
+        self.assertEqual(current_mix["extrapolation_campaign_ids"], [])
+
+    def test_manual_plan_can_share_benchmark_name_without_overwriting_it(self):
+        channels = ["Paid Search", "Paid Social", "Retail Media"]
+        plan = {**self.plan[0], "slot": 3, "name": "Continue the current mix"}
+        bundle = scenario_bundle(self.data, 50000, channels, "contribution", [plan])
+        baseline = scenario_channel_rows(bundle, "current_mix")
+        stakeholder = scenario_channel_rows(bundle, "manual_3")
+        self.assertEqual(baseline[0]["Additional budget (€)"], 14607.09)
+        self.assertEqual(stakeholder[0]["Additional budget (€)"], 30000)
+        with ZipFile(BytesIO(scenario_excel_bytes(bundle))) as export:
+            rows = export.read("xl/worksheets/sheet2.xml").decode()
+        self.assertIn("14607.09", rows)
+        self.assertIn("30000", rows)
+
+    def test_editor_uses_exact_cents_for_capacity_and_shared_budget(self):
+        capacity = Decimal("45559.51")
+        self.assertEqual(allocation_status({"Online Video": 45559.51}, 50000,
+                                         {"Online Video": capacity}), (Decimal("4440.49"), {}))
+        allocations = {"Paid Search": 390.72, "Paid Social": 36831.16, "Retail Media": 12778.12}
+        remaining, excess = allocation_status(
+            allocations, 50000, dict.fromkeys(allocations, Decimal("40000")))
+        self.assertEqual(remaining, Decimal("0"))
+        self.assertEqual(excess, {})
 
     def test_reject_duplicate_or_overspend(self):
         with self.assertRaises(ValueError):

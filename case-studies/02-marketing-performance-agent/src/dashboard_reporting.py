@@ -7,11 +7,24 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
+from src.budget_scenarios import _money
 from src.streamlit_budget_adapter import CHANNELS, compare
 
 
 def _eur(value: Any) -> str:
     return f"€{Decimal(str(value)):,.2f}"
+
+
+def allocation_status(allocations, budget, capacities):
+    """Apply the editor’s limits using the same decimal input conversion as the model."""
+    amounts = {channel: _money(amount) for channel, amount in allocations.items()}
+    remaining = _money(budget) - sum(amounts.values(), Decimal("0"))
+    excess = {
+        channel: amount - capacities[channel]
+        for channel, amount in amounts.items()
+        if amount > capacities[channel]
+    }
+    return remaining, excess
 
 
 def validate_manual_scenarios(budget: int, eligible: list[str], scenarios: list[dict]) -> None:
@@ -20,7 +33,12 @@ def validate_manual_scenarios(budget: int, eligible: list[str], scenarios: list[
     if not eligible or len(set(eligible)) != len(eligible) or not set(eligible).issubset(CHANNELS):
         raise ValueError("Choose distinct eligible channels from the six paid channels")
     names = set()
-    for scenario in scenarios:
+    slots = set()
+    for index, scenario in enumerate(scenarios, start=1):
+        slot = scenario.get("slot", index)
+        if type(slot) is not int or not 1 <= slot <= 3 or slot in slots:
+            raise ValueError("Scenario slots must be distinct integers from 1 to 3")
+        slots.add(slot)
         name = str(scenario.get("name", "")).strip()
         if not (1 <= len(name) <= 60) or name.lower() in names:
             raise ValueError("Scenario names must be nonempty and unique (up to 60 characters)")
@@ -40,16 +58,16 @@ def validate_manual_scenarios(budget: int, eligible: list[str], scenarios: list[
 
 def scenario_bundle(data: dict, budget: int, eligible: list[str], objective: str,
                     manual_scenarios: list[dict]) -> dict:
-    """Compute 1-3 manual plans plus one shared recommendation and proportional baseline."""
+    """Compute 1-3 manual plans plus one shared recommendation and historical-spend benchmark."""
     validate_manual_scenarios(budget, eligible, manual_scenarios)
     shared = None
     manual = []
-    for scenario in manual_scenarios:
-        report = compare(data, budget, eligible, scenario["allocations"], objective)
+    for index, scenario in enumerate(manual_scenarios, start=1):
+        report = compare(data, budget, eligible, scenario["allocations"], objective, historical_mix=True)
         if shared is None:
             shared = {"recommended": report["summary"]["recommended"],
-                      "proportional": report["summary"]["proportional"]}
-        manual.append({"name": scenario["name"],
+                      "current_mix": report["summary"]["current_mix"]}
+        manual.append({"slot": scenario.get("slot", index), "name": scenario["name"],
                        "allocations": scenario["allocations"],
                        "results": report["summary"]["manual"]})
     return {
@@ -61,8 +79,9 @@ def scenario_bundle(data: dict, budget: int, eligible: list[str], objective: str
         "objective": objective,
         "manual_scenarios": manual,
         "recommended": shared["recommended"],
-        "proportional": shared["proportional"],
+        "current_mix": shared["current_mix"],
         "limitations": [
+            "The current mix uses full historical spend shares of eligible channels. Any allocation blocked by capacity remains unallocated.",
             "All values derive from synthetic, associational spend-response models; not causal lift.",
             "CRM closed-won revenue is an eventual acquisition-cohort projection, not a 30-day booking.",
             "No valid forecast for 2-8 months is available from this 30-day scenario engine.",
@@ -73,14 +92,26 @@ def scenario_bundle(data: dict, budget: int, eligible: list[str], objective: str
     }
 
 
+def scenario_plans(bundle: dict) -> list[tuple[str, str, dict]]:
+    """Keep result identity independent of editable scenario names."""
+    entries = [
+        ("recommended", "Flavie model recommendation", bundle["recommended"]),
+        ("current_mix", "Continue the current mix", bundle["current_mix"]),
+    ]
+    entries.extend(
+        (f"manual_{scenario.get('slot', index)}", scenario["name"], scenario["results"])
+        for index, scenario in enumerate(bundle["manual_scenarios"], start=1)
+    )
+    return entries
+
+
 def scenario_rows(bundle: dict) -> list[dict]:
-    entries = [("Flavie model recommendation", bundle["recommended"]),
-               ("Proportional baseline", bundle["proportional"])]
-    entries.extend((sc["name"], sc["results"]) for sc in bundle["manual_scenarios"])
+    baseline = Decimal(bundle["current_mix"]["modeled_incremental_indicative_contribution_eur"])
     rows = []
-    for name, r in entries:
+    for plan_id, name, r in scenario_plans(bundle):
         rows.append({
             "Scenario": name,
+            "Plan": "Stakeholder scenario" if plan_id.startswith("manual_") else "Benchmark" if plan_id == "current_mix" else "Recommendation",
             "Allocated (€)": float(r["allocated_additional_budget_eur"]),
             "Unallocated (€)": float(r["unallocated_budget_eur"]),
             "Projected purchases": float(r["modeled_extra_purchases"]),
@@ -88,17 +119,20 @@ def scenario_rows(bundle: dict) -> list[dict]:
             "Ecommerce revenue (€)": float(r["modeled_extra_ecommerce_revenue_eur"]),
             "Eventual CRM won revenue (€)": float(r["modeled_eventual_crm_won_revenue_eur"]),
             "Indicative contribution (€)": float(r["modeled_incremental_indicative_contribution_eur"]),
+            "Versus current mix (€)": float(Decimal(r["modeled_incremental_indicative_contribution_eur"]) - baseline),
         })
     return rows
 
 
-def scenario_channel_rows(bundle: dict, name: str) -> list[dict]:
-    choices = {"Flavie model recommendation": bundle["recommended"],
-               "Proportional baseline": bundle["proportional"]}
-    choices.update({s["name"]: s["results"] for s in bundle["manual_scenarios"]})
-    if name not in choices:
-        raise ValueError("Unknown scenario")
-    report = choices[name]
+def scenario_channel_rows(bundle: dict, plan_id: str) -> list[dict]:
+    plans = scenario_plans(bundle)
+    report = next((result for key, _, result in plans if key == plan_id), None)
+    if report is None:
+        # Existing callers can still pass the public name for an unambiguous plan.
+        matches = [result for _, name, result in plans if name == plan_id]
+        if len(matches) != 1:
+            raise ValueError("Unknown or ambiguous scenario")
+        report = matches[0]
     items = []
     for channel in bundle["eligible_channels"]:
         result = report["channel_results"][channel]
@@ -117,7 +151,7 @@ def scenario_channel_rows(bundle: dict, name: str) -> list[dict]:
 def recommendation_evidence(bundle: dict) -> list[dict]:
     """Verified facts printed verbatim beside any Gemini narrative."""
     r = bundle["recommended"]
-    p = bundle["proportional"]
+    p = bundle["current_mix"]
     obj = bundle["objective"]
     metric = {"contribution": "indicative contribution (EUR)",
               "revenue": "modeled associated revenue (EUR)",
@@ -126,7 +160,7 @@ def recommendation_evidence(bundle: dict) -> list[dict]:
     evidence = [
         {"id": "R1", "text": (
             f"For the selected objective ({metric}), the heuristic scored "
-            f"{float(r['objective_metric']):.2f} versus {float(p['objective_metric']):.2f} for proportional allocation."
+            f"{float(r['objective_metric']):.2f} versus {float(p['objective_metric']):.2f} for the historical current-mix benchmark."
         )},
         {"id": "R2", "text": (
             f"Recommended spend {_eur(r['allocated_additional_budget_eur'])} of "
@@ -135,7 +169,7 @@ def recommendation_evidence(bundle: dict) -> list[dict]:
         )},
         {"id": "R3", "text": (
             f"Modeled contribution: recommended {_eur(r['modeled_incremental_indicative_contribution_eur'])} "
-            f"versus proportional {_eur(p['modeled_incremental_indicative_contribution_eur'])}."
+            f"versus the current mix {_eur(p['modeled_incremental_indicative_contribution_eur'])}."
         )},
     ]
     for channel, entry in sorted(r["channel_results"].items()):
@@ -163,6 +197,17 @@ def recommendation_evidence(bundle: dict) -> list[dict]:
                 f"modeled contribution {_eur(campaign['modeled_incremental_indicative_contribution_eur'])}, "
                 f"modeled MQLs {float(campaign['modeled_extra_mqls']):.2f}, and "
                 f"modeled purchases {float(campaign['modeled_extra_purchases']):.2f}."
+            ),
+        })
+    for index, plan in enumerate(bundle["manual_scenarios"], start=1):
+        slot = plan.get("slot", index)
+        result = plan["results"]
+        evidence.append({
+            "id": f"M{slot}",
+            "text": (
+                f"Stakeholder scenario {slot} allocates {_eur(result['allocated_additional_budget_eur'])}, "
+                f"leaves {_eur(result['unallocated_budget_eur'])} unallocated, and models indicative "
+                f"contribution of {_eur(result['modeled_incremental_indicative_contribution_eur'])}."
             ),
         })
     return evidence

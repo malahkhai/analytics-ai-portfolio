@@ -30,9 +30,9 @@ My work brings together experience in digital performance, ecommerce analytics, 
 <!-- flavie-portfolio-start -->
 ## Case study 02 · Flavie — Marketing Performance & Budget Allocation Agent
 
-**Status:** Functionally complete research prototype · Public Demo Mode prepared · Deployment pending approval and verification
+**Status:** Working portfolio case study · Public Streamlit demo
 
-**[Read the Flavie case study](case-studies/02-marketing-performance-agent/)** · **[Deployment guide](case-studies/02-marketing-performance-agent/docs/STREAMLIT_DEPLOYMENT.md)**
+**[Open Flavie’s live dashboard](https://performance-marketing-report-agent.streamlit.app/)** · **[Read the Flavie case study](case-studies/02-marketing-performance-agent/)** · **[Deployment guide](case-studies/02-marketing-performance-agent/docs/STREAMLIT_DEPLOYMENT.md)**
 
 **The decision:** Which campaigns warrant investigation, and how should one additional marketing budget be allocated against a chosen commercial objective?
 
@@ -41,16 +41,15 @@ Flavie combines a reproducible synthetic six-channel, 30-campaign dataset with s
 **Implemented capabilities**
 
 - Historical channel reporting and campaign investigation across six paid channels, with ecommerce revenue, CRM closed-won revenue and open pipeline kept analytically distinct.
-- Interactive 30-day budget comparisons: one shared budget, objective-specific constrained recommendations, a proportional baseline, and up to three named manual plans, with saved-plan JSON and Excel export.
+- Interactive 30-day budget comparisons: one shared budget, objective-specific constrained recommendations, a historical-spend benchmark, and up to three named stakeholder plans, with saved-plan JSON and Excel export.
 - **Public Demo Mode:** seven approved, evidence-matched historical snapshots plus dynamic Python budget explanations; no Gemini API calls, API keys or BigQuery credentials required.
 - **Private local Live Mode:** optional Gemini structured narratives, schema and numerical-grounding validation, bounded retry and caching. Six public snapshots are human-reviewed Gemini assessments; Online Video is explicitly analyst-authored and evidence-checked.
-- BigQuery/dbt modeling workflows alongside the packaged-file dashboard, documented assumptions, and **129 passing automated tests** in the final local verification on 25 November 2026.
+- BigQuery/dbt modeling workflows alongside the packaged-file dashboard, documented assumptions, and **132 passing automated tests** in the final local verification on 25 November 2026.
 
-**Synthetic case-study evidence:** €3,108,776.31 in marketing spend, €5,644,875.71 ecommerce-attributed revenue, €2,691,249.56 separate historical CRM closed-won revenue, and €599,178.13 indicative combined contribution. In the documented €50,000 contribution scenario, the constrained recommendation allocates €48,605.21 and models €40,501.60 contribution, versus €4,226.92 for the proportional baseline. These are synthetic modeled comparisons, not realized client uplift, causal ROI or guaranteed results.
+**Synthetic case-study evidence:** €3,108,776.31 in marketing spend, €5,644,875.71 ecommerce-attributed revenue, €2,691,249.56 separate historical CRM closed-won revenue, and €599,178.13 indicative combined contribution. In the documented €50,000 contribution scenario, the constrained recommendation allocates €48,605.21 and models €40,501.60 contribution, versus €4,690.24 for the historical-spend benchmark. These are synthetic modeled comparisons, not realized client uplift, causal ROI or guaranteed results.
 
 **Business value demonstrated:** a transparent, reviewable marketing decision process that connects historical investigation, commercial objectives, constrained alternatives and executive communication. Multi-month forecasts, uncertainty intervals and automated campaign execution are outside the implemented scope.
 
-**Live Flavie dashboard:** no public URL is claimed until deployment is approved and verified.
 <!-- flavie-portfolio-end -->
 
 ## Other planned case studies

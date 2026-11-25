@@ -40,7 +40,9 @@ def build_budget_assessment(comparison: dict) -> dict:
 
     scenarios = comparison["summary"]
     recommended = scenarios["recommended"]
-    proportional = scenarios["proportional"]
+    current_mix = "current_mix" in scenarios
+    baseline = scenarios["current_mix" if current_mix else "proportional"]
+    baseline_label = "current-mix benchmark" if current_mix else "proportional baseline"
 
     requested = as_decimal(
         comparison["requested_additional_budget_eur"]
@@ -85,23 +87,23 @@ def build_budget_assessment(comparison: dict) -> dict:
     recommended_metric = as_decimal(
         recommended["objective_metric"]
     )
-    proportional_metric = as_decimal(
-        proportional["objective_metric"]
+    baseline_metric = as_decimal(
+        baseline["objective_metric"]
     )
 
-    difference = recommended_metric - proportional_metric
+    difference = recommended_metric - baseline_metric
 
     if difference > 0:
         comparison_message = (
             f"The recommendation produces "
             f"{format_value(difference, is_currency)} more "
-            f"{objective_label} than the proportional baseline."
+            f"{objective_label} than the {baseline_label}."
         )
     elif difference < 0:
         comparison_message = (
             f"The recommendation produces "
             f"{format_value(abs(difference), is_currency)} less "
-            f"{objective_label} than the proportional baseline."
+            f"{objective_label} than the {baseline_label}."
         )
     else:
         comparison_message = (
@@ -159,7 +161,7 @@ def build_budget_assessment_from_bundle(bundle: dict) -> dict:
         "planning_period_days": bundle["planning_period_days"],
         "summary": {
             "recommended": bundle["recommended"],
-            "proportional": bundle["proportional"],
+            "current_mix": bundle["current_mix"],
         },
     }
 

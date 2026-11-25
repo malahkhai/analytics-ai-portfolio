@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
 import re
 
-from src.dashboard_reporting import scenario_rows, scenario_channel_rows
+from src.dashboard_reporting import scenario_rows, scenario_channel_rows, scenario_plans
 
 NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -103,11 +103,10 @@ def _row_table(dict_rows):
 
 def scenario_excel_bytes(bundle):
     summary = scenario_rows(bundle)
-    names = [r["Scenario"] for r in summary]
     all_channel = []
-    for name in names:
-        for row in scenario_channel_rows(bundle, name):
-            all_channel.append({"Scenario": name, **row})
+    for (plan_id, label, _), totals in zip(scenario_plans(bundle), summary):
+        for row in scenario_channel_rows(bundle, plan_id):
+            all_channel.append({"Scenario": label, "Plan": totals["Plan"], **row})
     manual = []
     for scenario in bundle["manual_scenarios"]:
         for channel, value in scenario["allocations"].items():

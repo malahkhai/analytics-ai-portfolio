@@ -55,7 +55,7 @@ def load_inputs(root: Path = ROOT) -> dict:
 
 
 def compare(data: dict, budget_eur: int, allowed: list[str], manual: dict,
-            objective: str) -> dict:
+            objective: str, *, historical_mix: bool = False) -> dict:
     """Do not recalculate forecasts here: delegate to validated simulator."""
     if not allowed:
         raise ValueError("Select at least one eligible marketing channel")
@@ -68,6 +68,7 @@ def compare(data: dict, budget_eur: int, allowed: list[str], manual: dict,
         manual_channels=manual,
         eligible_channels=allowed,
         objective=objective,
+        historical_mix=historical_mix,
     )
 
 def channel_capacities(
