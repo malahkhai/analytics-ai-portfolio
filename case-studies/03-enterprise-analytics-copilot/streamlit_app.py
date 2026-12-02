@@ -50,20 +50,26 @@ def greeting_for_visitor() -> str:
 
 def welcome_greeting(department: str | None) -> str:
     greeting = greeting_for_visitor()
-    personas = [PERSONAS[department]] if department else list(PERSONAS.values())
-    slides = "".join(
-        f'<div class="persona-slide" style="--persona-index: {index}">'
-        f'<p class="persona-greeting">{greeting}, <span class="welcome-name">{persona["name"]}</span></p>'
-        f'<p class="persona-role"><strong>{persona["role"]}</strong> · Demo persona</p></div>'
-        for index, persona in enumerate(personas)
-    )
+    names = []
+    roles = []
+    for index, (key, persona) in enumerate(PERSONAS.items()):
+        selected = " is-current" if key == department else ""
+        classes = f"persona-item persona-{index + 1}{selected}"
+        timing = f'style="--persona-index: {index}"'
+        names.append(f'<span class="welcome-name {classes}" {timing}>{persona["name"]}</span>')
+        roles.append(
+            f'<p class="persona-role {classes}" {timing}><strong>{persona["role"]}</strong> · Demo persona</p>'
+        )
     rotation = " is-rotating" if department is None else ""
+    hide_rotation = ' aria-hidden="true"' if department is None else ""
     return (
         f'<header class="welcome-heading">{MARK}'
         '<h1 class="product-name">Enterprise Analytics Copilot</h1>'
-        f'<div class="persona-display{rotation}" style="--persona-count: {len(personas)}" '
-        f'aria-hidden="{str(department is None).lower()}">{slides}</div>'
-        '</header>'
+        f'<div class="persona-display{rotation}" style="--persona-count: {len(PERSONAS)}">'
+        f'<p class="persona-greeting"><span class="welcome-salutation">{greeting},</span> '
+        f'<span class="persona-names"{hide_rotation}>{"".join(names)}</span></p>'
+        f'<div class="persona-roles"{hide_rotation}>{"".join(roles)}</div>'
+        '</div></header>'
     )
 
 
