@@ -47,3 +47,7 @@ query_log.sql
 .streamlit/secrets.toml
 .streamlit/outlook-secrets.toml
 .outlook-token-cache.json
+**/.streamlit/secrets.toml
+
+# Project 03 rebuilds this local vector index from its knowledge documents
+/case-studies/03-enterprise-analytics-copilot/artifacts/chroma/

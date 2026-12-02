@@ -52,15 +52,23 @@ Flavie combines a reproducible synthetic six-channel, 30-campaign dataset with s
 
 <!-- flavie-portfolio-end -->
 
+## Case study 03 · Enterprise Analytics Copilot
+
+**Status:** Free, independent educational Streamlit demonstration
+
+**[Read the Enterprise Analytics Copilot case study](case-studies/03-enterprise-analytics-copilot/)** · **[Data attribution and license](case-studies/03-enterprise-analytics-copilot/DATA_LICENSE.md)**
+
+A stakeholder-facing analytics assistant for six fictional departments. It retrieves KPI and methodology documents with ChromaDB, grounds acquisition figures in an approved DuckDB SQL model, and renders SQL-verified charts and document/SQL citations in chat. Basic follow-ups use only the current Streamlit session; conversations are not persisted.
+
+**Demonstrated evidence:** Olist's historical seller-acquisition funnel records 8,000 qualified leads and 842 closed deals. Organic Search recorded 271 closed deals at an 11.80% lead-to-win rate; Paid Search recorded 195 at 12.30%. These descriptive results do not establish causal channel impact. Missing ad-spend data prevents CAC and ROAS calculations, and the datasets contain no employee records.
+
+**Data attribution:** Kaggle lists both Olist datasets under CC BY-NC-SA 4.0. This free educational demo documents the original sources and its derived SQL tables, analytical notes, and retrieval index in the [Project 03 data license notice](case-studies/03-enterprise-analytics-copilot/DATA_LICENSE.md). The application code is licensed separately; this repository does not specify a code license.
+
 ## Other planned case studies
 
-### 03 · Tracking Quality Assurance Agent
+### 04 · Tracking Quality Assurance Agent
 
 **Status: Planned.** Identify measurement implementation errors, event anomalies, missing parameters, and data-quality issues.
-
-### 04 · Executive Analytics Copilot
-
-**Status: Planned.** Explore controlled, evidence-based business questions over trusted analytical data.
 
 ## Core capabilities and tools
 
