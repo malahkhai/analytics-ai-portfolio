@@ -89,6 +89,21 @@ class EvidencePipelineTests(unittest.TestCase):
         )
         self.assertEqual(deals["source"], "sql/acquisition_performance.sql")
 
+    def test_chart_labels_keep_sql_values_and_percentage_units(self):
+        charts = chart_evidence.build_charts(
+            "Compare Organic Search and Paid Search closed deals and lead-to-win rate."
+        )
+        labels = [
+            [row["label"] for row in chart_evidence.chart_spec(chart)["data"]["values"]]
+            for chart in charts
+        ]
+        self.assertEqual(labels, [["271", "195"], ["12.30%", "11.80%"]])
+
+    def test_non_numeric_question_does_not_get_an_unrelated_chart(self):
+        with patch.object(chart_evidence, "get_acquisition_evidence") as sql:
+            self.assertEqual(chart_evidence.build_charts("What does the data cover?"), [])
+        sql.assert_not_called()
+
     def test_known_unsupported_questions_do_not_call_gemini(self):
         self.assertIn("do not include advertising", answer_question("Can we calculate ROAS?"))
         self.assertIn("no employee or workforce records", answer_question("What is staff headcount?"))

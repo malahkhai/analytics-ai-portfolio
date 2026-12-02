@@ -223,10 +223,11 @@ RETRIEVED EVIDENCE:
 VERIFIED SQL EVIDENCE:
 {sql_evidence}
 
-Provide:
-1. Direct answer
-2. Supporting evidence with citations
-3. Business implication, if supported
+Lead with a direct answer and cite the figures where they appear.
+Use a short opening paragraph or a few bullets. Put comparisons in a compact table
+only when it improves readability, and avoid restating numbers from the opening.
+Add a short business implication when supported by the evidence.
+Use plain language and avoid generic section headings or divider lines.
 """
 
     model = (

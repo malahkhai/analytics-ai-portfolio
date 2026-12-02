@@ -56,7 +56,7 @@ Flavie combines a reproducible synthetic six-channel, 30-campaign dataset with s
 
 **Status:** Free, independent educational Streamlit demonstration
 
-**[Read the Enterprise Analytics Copilot case study](case-studies/03-enterprise-analytics-copilot/)** · **[Data attribution and license](case-studies/03-enterprise-analytics-copilot/DATA_LICENSE.md)**
+**[Try the Copilot live demo](https://enterprise-analytics-copilot.streamlit.app/)** · **[Read the Enterprise Analytics Copilot case study](case-studies/03-enterprise-analytics-copilot/)** · **[Data attribution and license](case-studies/03-enterprise-analytics-copilot/DATA_LICENSE.md)**
 
 A stakeholder-facing analytics assistant for six fictional departments. It retrieves KPI and methodology documents with ChromaDB, grounds acquisition figures in an approved DuckDB SQL model, and renders SQL-verified charts and document/SQL citations in chat. Basic follow-ups use only the current Streamlit session; conversations are not persisted.
 
