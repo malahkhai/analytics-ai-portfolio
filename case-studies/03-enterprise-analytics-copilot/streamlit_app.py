@@ -5,7 +5,7 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import duckdb
 import streamlit as st
@@ -35,18 +35,26 @@ PROJECT_URL = (
 MARK = '<span class="copilot-mark" aria-hidden="true"><i></i><i></i><i></i></span>'
 
 
-def greeting_for_paris() -> str:
-    hour = datetime.now(ZoneInfo("Europe/Paris")).hour
-    return "Good morning" if hour < 12 else "Good afternoon" if hour < 18 else "Good evening"
+def greeting_for_visitor() -> str:
+    try:
+        visitor_zone = ZoneInfo(st.context.timezone or "Europe/Paris")
+    except (ZoneInfoNotFoundError, ValueError):
+        visitor_zone = ZoneInfo("Europe/Paris")
+    hour = datetime.now(visitor_zone).hour
+    if hour < 12:
+        return "Good morning"
+    if hour < 18:
+        return "Good afternoon"
+    return "Good evening"
 
 
 def welcome_greeting(department: str | None) -> str:
-    greeting = greeting_for_paris()
+    greeting = greeting_for_visitor()
     personas = [PERSONAS[department]] if department else list(PERSONAS.values())
     slides = "".join(
         f'<div class="persona-slide" style="--persona-index: {index}">'
         f'<p class="persona-greeting">{greeting}, <span class="welcome-name">{persona["name"]}</span></p>'
-        f'<p class="persona-role">{persona["role"]} · Demo persona</p></div>'
+        f'<p class="persona-role"><strong>{persona["role"]}</strong> · Demo persona</p></div>'
         for index, persona in enumerate(personas)
     )
     rotation = " is-rotating" if department is None else ""
@@ -149,13 +157,14 @@ if not messages and not pending_question:
 
     with st.container(key="welcome"):
         st.html(welcome_greeting(department))
-        with st.container(key="perspectives"):
+        with st.container(key="perspectives", horizontal=True, horizontal_alignment="center"):
             st.pills(
                 "Stakeholder perspective",
                 options=list(PERSONAS),
                 selection_mode="single",
                 key="perspective_pills",
                 label_visibility="collapsed",
+                wrap=True,
                 on_change=select_department,
             )
         question = st.chat_input(

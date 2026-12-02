@@ -2,6 +2,7 @@
     --ink: #172a37;
     --muted: #51646d;
     --accent: #165f56;
+    --department: #513c78;
     --paper: #f8faf9;
     --line: #d7e3df;
     background: var(--paper);
@@ -52,6 +53,7 @@
 }
 .welcome-name { display: inline-block; color: var(--accent); animation: name-reveal 360ms ease-out both; }
 .welcome-heading .persona-role { margin: .6rem 0 .1rem; color: var(--muted); font-size: .9rem; }
+.persona-role strong { color: var(--department); font-weight: 650; }
 .is-rotating .persona-slide {
     visibility: hidden;
     opacity: 0;
@@ -72,7 +74,14 @@
     .welcome-name, .is-rotating .persona-slide { animation: none; }
     .is-rotating .persona-slide:first-child { opacity: 1; visibility: visible; }
 }
+.st-key-perspectives { padding-bottom: clamp(.9rem, 2.5vw, 1.65rem); }
 .st-key-perspectives [role="radiogroup"] { justify-content: center; }
+.st-key-perspectives button { min-height: 36px; color: var(--department); }
+.st-key-perspectives button[aria-checked="true"] {
+    color: var(--department);
+    background: #f0ebf7;
+    border-color: #bcaad6;
+}
 .st-key-welcome [data-testid="stChatInput"] { background: #fff; }
 .demo-note { color: var(--muted); font-size: .77rem; text-align: center; }
 .conversation-mode { display: block; color: var(--muted); font-size: .77rem; font-weight: 400; }
@@ -88,7 +97,6 @@
 }
 .st-key-starter button p { white-space: normal; overflow-wrap: anywhere; }
 .st-key-starter button:hover { background: #edf5f1; }
-.st-key-perspectives button { min-height: 36px; }
 
 .st-key-conversation_header { padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
 .conversation-brand, .reply-byline {
