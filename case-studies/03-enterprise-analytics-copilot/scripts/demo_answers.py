@@ -57,7 +57,7 @@ PERSONAS = {
         ),
     },
     "HR": {
-        "name": "Sam",
+        "name": "Meriem",
         "role": "HR Director",
         "question": "Can these datasets answer questions about employee headcount or staff retention?",
     },
