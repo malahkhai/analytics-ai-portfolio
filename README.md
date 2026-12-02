@@ -6,6 +6,12 @@ My work brings together experience in digital performance, ecommerce analytics, 
 
 ## Featured case studies
 
+| Project | Business question | Explore |
+| --- | --- | --- |
+| 01 · Maxim | What should we investigate when ecommerce performance changes unexpectedly? | [Live report](https://maxim-signal-investigator.streamlit.app/?window=all&date=2020-12-07) · [Case study](case-studies/01-signal-investigator/README.md) |
+| 02 · Flavie | Where should a marketing team allocate its next €50,000? | [Live dashboard](https://performance-marketing-report-agent.streamlit.app/) · [Case study](case-studies/02-marketing-performance-agent/README.md) |
+| 03 · Enterprise Analytics Copilot | Which acquisition source closed more deals, and which converted more efficiently? | [Guided demo](https://enterprise-analytics-copilot.streamlit.app/) · [Case study](case-studies/03-enterprise-analytics-copilot/README.md) |
+
 ### 01 · Signal Investigator — Maxim, AI Analytics Investigation Agent
 
 **Status:** Working case study · Executive reporting interface deployed
@@ -54,15 +60,17 @@ Flavie combines a reproducible synthetic six-channel, 30-campaign dataset with s
 
 ## Case study 03 · Enterprise Analytics Copilot
 
-**Status:** Free, independent educational Streamlit demonstration
+**Status:** Public guided Streamlit demo with saved answers and SQL-backed charts
 
-**[Try the Copilot live demo](https://enterprise-analytics-copilot.streamlit.app/)** · **[Read the Enterprise Analytics Copilot case study](case-studies/03-enterprise-analytics-copilot/)** · **[Data attribution and license](case-studies/03-enterprise-analytics-copilot/DATA_LICENSE.md)**
+**[Try the guided demo](https://enterprise-analytics-copilot.streamlit.app/)** · **[Read the Enterprise Analytics Copilot case study](case-studies/03-enterprise-analytics-copilot/README.md)** · **[Data attribution and license](case-studies/03-enterprise-analytics-copilot/DATA_LICENSE.md)**
 
-A stakeholder-facing analytics assistant for six fictional departments. It retrieves KPI and methodology documents with ChromaDB, grounds acquisition figures in an approved DuckDB SQL model, and renders SQL-verified charts and document/SQL citations in chat. Basic follow-ups use only the current Streamlit session; conversations are not persisted.
+**The decision:** Where should a team investigate lead volume, funnel efficiency, or gaps in acquisition attribution?
 
-**Demonstrated evidence:** Olist's historical seller-acquisition funnel records 8,000 qualified leads and 842 closed deals. Organic Search recorded 271 closed deals at an 11.80% lead-to-win rate; Paid Search recorded 195 at 12.30%. These descriptive results do not establish causal channel impact. Missing ad-spend data prevents CAC and ROAS calculations, and the datasets contain no employee records.
+I built the Copilot to show how a stakeholder can ask an analytics question in plain language, inspect the source and metric definition, and use that evidence to decide what to investigate next.
 
-**Data attribution:** Kaggle lists both Olist datasets under CC BY-NC-SA 4.0. This free educational demo documents the original sources and its derived SQL tables, analytical notes, and retrieval index in the [Project 03 data license notice](case-studies/03-enterprise-analytics-copilot/DATA_LICENSE.md). The application code is licensed separately; this repository does not specify a code license.
+- **Public walkthrough.** Six stakeholder perspectives present saved, source-cited answers. Sales and Marketing examples open directly from the welcome screen, with a supported follow-up and ranked DuckDB charts. The public app runs without model calls or credentials.
+- **Optional local Gemini workflow.** ChromaDB retrieves KPI definitions and methodology, DuckDB provides the figures, and Gemini explains the results using the retrieved evidence. This workflow is available in the repository as a separate command-line tool.
+- **Historical Olist evidence.** Organic Search led on deal volume (271 versus 195). Paid Search led on conversion (12.30% versus 11.80%). The Marketing walkthrough also flags the Unknown source group as an attribution issue. Advertising costs and workforce records are outside the dataset’s coverage.
 
 ## Other planned case studies
 

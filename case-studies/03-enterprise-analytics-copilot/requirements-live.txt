@@ -1,0 +1,4 @@
+-r requirements.txt
+chromadb==1.5.9
+google-genai==1.75.0
+python-dotenv==1.2.4

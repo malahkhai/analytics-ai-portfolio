@@ -13,14 +13,13 @@ import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
 
 from knowledge_search import get_collection
+from question_scope import MAX_QUESTION_LENGTH, unsupported_question_response
 from sql_evidence import get_acquisition_evidence
 
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
-MAX_QUESTION_LENGTH = 1000
-MAX_SESSION_QUESTIONS = 20
 MAX_HISTORY_MESSAGES = 6
 MAX_HISTORY_MESSAGE_LENGTH = 1200
 
@@ -109,36 +108,6 @@ def format_retrieved_sources(passages: Sequence[Mapping[str, str]]) -> str:
     ]
     references.append("[SQL1] sql/acquisition_performance.sql")
     return "Retrieved sources:\n" + "\n".join(references)
-
-
-def unsupported_question_response(question: str) -> str | None:
-    """Decline known questions whose required inputs are absent from this demo."""
-    text = question.lower()
-
-    if any(term in text for term in (
-        "employee", "headcount", "staff", "payroll",
-        "workforce", "employee retention", "staff retention",
-    )):
-        return (
-            "The available Olist datasets contain no employee or workforce records, "
-            "so I can’t support a headcount, staffing, or employee-retention answer."
-        )
-
-    if any(re.search(pattern, text) for pattern in (
-        r"\broas\b",
-        r"\bcac\b",
-        r"customer acquisition cost",
-        r"advertising spend",
-        r"ad spend",
-        r"marketing spend",
-        r"cost per acquisition",
-    )):
-        return (
-            "The available data do not include advertising or marketing costs, "
-            "so ROAS, CAC, and cost-efficiency comparisons cannot be calculated."
-        )
-
-    return None
 
 
 def _streamlit_secret(name: str) -> str | None:
